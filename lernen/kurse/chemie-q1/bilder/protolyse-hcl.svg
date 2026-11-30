@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 220" font-family="Arial, sans-serif" fill="#222">
+  <rect width="540" height="220" fill="#fff"/>
+  <defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker></defs>
+  <g font-size="24" text-anchor="middle" dominant-baseline="central">
+    <!-- H2O -->
+    <text x="100" y="100">O</text><text x="72" y="136">H</text><text x="128" y="136">H</text>
+    <!-- HCl -->
+    <text x="180" y="100">H</text><text x="238" y="100">Cl</text>
+    <!-- H3O+ -->
+    <text x="380" y="100">O</text><text x="348" y="100">H</text><text x="412" y="100">H</text><text x="380" y="138">H</text>
+    <!-- Cl- -->
+    <text x="480" y="100">Cl</text>
+  </g>
+  <g stroke="#222" stroke-width="2.2" stroke-linecap="round">
+    <line x1="92" y1="109" x2="80" y2="125"/><line x1="108" y1="109" x2="120" y2="125"/>
+    <line x1="92" y1="84" x2="108" y2="84"/><line x1="116" y1="92" x2="116" y2="108"/>
+    <line x1="190" y1="100" x2="222" y2="100"/>
+    <line x1="230" y1="83" x2="246" y2="83"/><line x1="230" y1="117" x2="246" y2="117"/><line x1="258" y1="92" x2="258" y2="108"/>
+    <line x1="358" y1="100" x2="368" y2="100"/><line x1="392" y1="100" x2="402" y2="100"/><line x1="380" y1="112" x2="380" y2="126"/>
+    <line x1="372" y1="84" x2="388" y2="84"/>
+    <line x1="472" y1="83" x2="488" y2="83"/><line x1="472" y1="117" x2="488" y2="117"/><line x1="500" y1="92" x2="500" y2="108"/><line x1="460" y1="92" x2="460" y2="108"/>
+    <line x1="285" y1="100" x2="322" y2="100"/>
+  </g>
+  <path d="M316 94 L326 100 L316 106" fill="none" stroke="#222" stroke-width="2.2"/>
+  <g font-size="15" fill="#b45309"><text x="64" y="90">δ−</text><text x="170" y="72">δ+</text><text x="244" y="66">δ−</text></g>
+  <g font-size="20"><text x="398" y="76">+</text><text x="500" y="72">−</text></g>
+  <g fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#m)">
+    <path d="M120 92 Q 145 52 172 88"/>
+    <path d="M206 106 Q 214 140 236 124"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#555">
+    <text x="100" y="172">Wasser</text><text x="100" y="190">Protonenakzeptor</text>
+    <text x="215" y="172">Chlorwasserstoff</text><text x="215" y="190">Protonendonator</text>
+    <text x="380" y="172">Oxonium-Ion</text><text x="480" y="172">Chlorid-Ion</text>
+  </g>
+</svg>

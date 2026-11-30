@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 400" font-family="Arial, sans-serif" font-size="15" fill="#222">
+  <rect width="440" height="400" fill="#fff"/>
+  <!-- Stativ -->
+  <rect x="60" y="360" width="160" height="12" fill="#777"/>
+  <rect x="80" y="30" width="8" height="332" fill="#777"/>
+  <rect x="84" y="88" width="90" height="8" fill="#999"/>
+  <!-- Bürette -->
+  <rect x="166" y="30" width="20" height="200" fill="#fdebd3" stroke="#333" stroke-width="2"/>
+  <rect x="168" y="60" width="16" height="168" fill="#f6c48f"/>
+  <g stroke="#333" stroke-width="1"><line x1="166" y1="70" x2="174" y2="70"/><line x1="166" y1="90" x2="174" y2="90"/><line x1="166" y1="110" x2="174" y2="110"/><line x1="166" y1="130" x2="174" y2="130"/><line x1="166" y1="150" x2="174" y2="150"/><line x1="166" y1="170" x2="174" y2="170"/><line x1="166" y1="190" x2="174" y2="190"/><line x1="166" y1="210" x2="174" y2="210"/></g>
+  <path d="M170 230 L182 230 L178 250 L174 250 Z" fill="#fdebd3" stroke="#333" stroke-width="2"/>
+  <rect x="160" y="236" width="32" height="7" rx="3" fill="#b45309"/>
+  <line x1="176" y1="250" x2="176" y2="262" stroke="#333" stroke-width="2"/>
+  <!-- Erlenmeyerkolben -->
+  <path d="M166 268 L186 268 L186 290 L226 340 L126 340 L166 290 Z" fill="#fff" stroke="#333" stroke-width="2"/>
+  <path d="M152 316 L200 316 L226 340 L126 340 Z" fill="#e9f5c8"/>
+  <path d="M166 268 L186 268 L186 290 L226 340 L126 340 L166 290 Z" fill="none" stroke="#333" stroke-width="2"/>
+  <rect x="166" y="333" width="20" height="5" rx="2" fill="#555"/>
+  <!-- Magnetrührer -->
+  <rect x="110" y="340" width="132" height="20" rx="3" fill="#ddd" stroke="#333" stroke-width="2"/>
+  <!-- Beschriftungen -->
+  <g stroke="#b45309" stroke-width="1.5"><line x1="190" y1="120" x2="260" y2="120"/><line x1="194" y1="240" x2="260" y2="240"/><line x1="205" y1="305" x2="260" y2="305"/><line x1="176" y1="336" x2="260" y2="336" /><line x1="242" y1="352" x2="260" y2="372"/><line x1="88" y1="200" x2="40" y2="200"/></g>
+  <text x="266" y="115">Bürette mit</text><text x="266" y="133">Maßlösung (Natronlauge)</text>
+  <text x="266" y="245">Hahn</text>
+  <text x="266" y="303">Erlenmeyerkolben mit</text><text x="266" y="321">Probelösung + Indikator</text>
+  <text x="266" y="342">Rührfisch</text>
+  <text x="266" y="380">Magnetrührer</text>
+  <text x="8" y="190">Stativ</text>
+</svg>

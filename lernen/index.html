@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernkarten Claßen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Figtree:wght@600;800&display=swap">
+<style>
+/* VOICE: ruhig, klar, schülernah – ein Lernwerkzeug, kein Poster
+   IDEA: Karteikasten – jede Ich-kann-Zeile ist eine Karteikarte mit Reitern
+   PICTURE: die Lernkarte selbst (Kopf mit Linierung, Reiter Infotafel/Begriffe/Übungen)
+   COLOUR and TYPE: Fachfarbe als Band (Physik grün, Chemie orange), Ampel rot/gelb/grün; Figtree + Atkinson Hyperlegible
+   LAYOUT: Band oben, eine Spalte bis 860px, Karten gestapelt; auf dem Handy alles untereinander */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0e1411);--card:light-dark(#fff,#151e19);--ink:light-dark(#15201a,#e4ece7);--mut:light-dark(#56655c,#9aaba1);--line:light-dark(#dbe3dd,#26332c);--soft:light-dark(#edf4ef,#1a2820);--acc:light-dark(#1f6f4a,#5cc48c);--band:#1f6f4a;--g:#1f9d55;--y:#d9a300;--r:#d1433b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-fach=physik]{--acc:light-dark(#1f6f4a,#5cc48c);--band:#1f6f4a}
+[data-fach=chemie]{--acc:light-dark(#b45309,#f59e4b);--band:#b45309}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Figtree,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:18px;font-weight:600}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{color:#0e1411}}:root[data-theme=dark] button.pri{color:#0e1411}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;width:100%}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px)}
+header .row{max-width:860px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{font-family:Figtree;font-weight:800;font-size:19px;color:#fff;text-decoration:none;margin-right:auto}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+main{max-width:860px;margin:auto;padding:22px max(4vw,16px) 80px}
+.crumb{font-size:15px;color:var(--mut);margin-bottom:10px}.crumb a{color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:14px}
+.banner{background:light-dark(#fff6d6,#2e2710);border:1.5px solid var(--y);border-radius:12px;padding:12px 14px;margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner p{margin:0;flex:1 1 240px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.tile{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit}
+.tile:hover{border-color:var(--acc)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.sum>div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:2px}.sum .big{font-family:Figtree;font-weight:800;font-size:clamp(26px,6vw,36px);line-height:1;color:var(--acc)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:10px 0 6px}
+.bar i{display:block;height:100%}.bar .g{background:var(--g)}.bar .y{background:var(--y)}.bar .r{background:var(--r)}
+.sec{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.sec summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 16px;min-height:44px}.sec summary::-webkit-details-marker{display:none}
+.sec summary:hover{background:var(--soft)}.sec summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.sec .st{flex:1;display:grid;gap:4px}.sec h2{font-size:19px}
+.bar.mini{height:6px;margin:4px 0 0;max-width:260px}
+.chev{flex:none;width:12px;height:12px;border-right:2.5px solid var(--acc);border-bottom:2.5px solid var(--acc);transform:rotate(45deg);margin:0 4px 6px 0;transition:transform .15s}
+.sec[open] .chev{transform:rotate(-135deg);margin:6px 4px 0 0}
+.sec .items{margin:0;border:0;border-top:1.5px solid var(--line);border-radius:0}
+.items{list-style:none;padding:0;margin:10px 0 0;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.items li+li{border-top:1px solid var(--line)}
+.items a{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;color:inherit;text-decoration:none}
+.items a:hover{background:var(--soft)}
+.nr{font-family:Figtree;font-weight:800;color:var(--acc)}
+.meta{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.dot.a3{background:var(--g);border-color:var(--g)}.dot.a2{background:var(--y);border-color:var(--y)}.dot.a1{background:var(--r);border-color:var(--r)}
+.chip{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.chip.ok{background:light-dark(#dcf3e5,#173524);color:light-dark(#11663a,#7fdca4)}
+.chip.sol{background:light-dark(#fff1c9,#33290c);color:light-dark(#7a5a00,#f0c955)}
+.lk{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.lk-head{padding:20px 20px 16px;border-bottom:1px dashed var(--line);margin-bottom:16px}
+.lk-head .nr{font-size:15px}.lk-head h1{font-size:clamp(22px,4vw,30px);margin-top:6px}
+.ampel{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 16px}
+.ampel .lbl{flex-basis:100%;font-size:14px;color:var(--mut)}.dot{flex:none}
+.ampel button{display:flex;align-items:center;gap:8px;flex:1 1 120px}
+.ampel button[aria-pressed=true]{border-color:var(--ink);font-weight:700;background:var(--soft)}
+.tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1.5px solid var(--line);overflow-x:auto}
+.tabs button{border:1.5px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;white-space:nowrap;margin-bottom:-1.5px;font-weight:700;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--acc)}
+.pane{padding:20px}
+.pane p{margin:0 0 12px}.pane ul{margin:0 0 12px;padding-left:22px}
+.formel{font-size:20px;text-align:center;background:var(--soft);border-radius:10px;padding:12px;margin:0 0 10px;overflow-x:auto}
+.merke{border:2px solid var(--acc);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.achtung{border:2px dashed var(--y);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.merke b:first-child,.achtung b:first-child{margin-right:6px}
+.bild{margin:4px 0 14px;text-align:center}.bild img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.nach{margin:0 20px 20px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}.nach ul{margin:4px 0 0;padding-left:20px}
+.term{border-bottom:2px dotted var(--acc);cursor:pointer}
+dl.gl{margin:0}dl.gl dt{font-weight:700;margin-top:14px}dl.gl dd{margin:2px 0 0}
+.ex{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.ex-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ex-top b{font-family:Figtree;margin-right:auto}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opts button{text-align:left;justify-content:flex-start}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);font-weight:700}
+.opts .isok{border-color:var(--g);background:light-dark(#dcf3e5,#173524)}.opts .isbad{border-color:var(--r)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;margin:8px 0}
+.gap{display:inline-block;width:11em;min-height:38px;margin:2px 0;padding:4px 8px}
+.gap.bad,input.bad,select.bad{border-color:var(--r)}
+.num{display:flex;gap:10px;align-items:center;margin:10px 0;max-width:360px}.num span{white-space:nowrap;font-weight:700}
+.ord{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.ord li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+.ord button{min-width:44px;padding:4px}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.ok{background:light-dark(#dcf3e5,#173524)}.fb.bad{background:light-dark(#fde4e2,#3a1714)}.fb.info{background:var(--soft)}
+.fb p{margin:4px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ex.locked .body{opacity:.55}
+.cd{font-family:Figtree;font-weight:800;font-variant-numeric:tabular-nums}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--acc);padding:16px max(4vw,16px) 22px;box-shadow:0 -8px 24px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .2s;z-index:5}
+.sheet:not(.show){visibility:hidden}.sheet.show{transform:none}.sheet .in{max-width:860px;margin:auto}
+.sheet h3{margin-bottom:6px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.card h2{margin-bottom:8px}
+.stack{display:grid;gap:10px}
+.prof{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.prof span{margin-right:auto}
+.empty{padding:20px;text-align:center;color:var(--mut)}
+@media(max-width:600px){.items a{grid-template-columns:2em minmax(0,1fr)}.items .meta{grid-column:2}.pair{grid-template-columns:1fr}.gap{width:9em}}
+@media(prefers-reduced-motion:reduce){.sheet,.chev{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="row"><a class="brand" href="#">Lernkarten · Claßen</a><button id="profBtn" type="button">Profil</button></div></header>
+<main id="app"><p class="empty">Lädt …</p></main>
+<div class="sheet" id="sheet" role="dialog" aria-live="polite"><div class="in"><h3 id="shT"></h3><p id="shD" style="margin:0 0 12px"></p><div class="acts"><a id="shL" href="#">Im Glossar öffnen</a><button type="button" id="shX">Schließen</button></div></div></div>
+<script>
+{
+/* ---------- Grundlagen ---------- */
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='lernkarten-v1';
+const COOLDOWN=10000, MAXFAIL=3, REMIND_DAYS=14;
+const cache=new Map();
+async function load(path){
+  if(cache.has(path))return cache.get(path);
+  const p=fetch(path,{cache:'no-cache'}).then(r=>r.ok?r.text():null).catch(()=>null);
+  cache.set(path,p);return p;
+}
+/* Inline-Formatierung: **fett**, *kursiv*, U_B, U_{el}, r^2, 10^{-19} */
+function inl(s){
+  let h=esc(s);
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<em>$2</em>');
+  h=h.replace(/_\{([^}]*)\}/g,'<sub>$1</sub>').replace(/_(\d+|[A-Za-z][A-Za-z0-9]*)/g,'<sub>$1</sub>');
+  h=h.replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^([−-]?\d+[+−-]?|[+−-]|[a-z])/g,'<sup>$1</sup>');
+  return h.replace(/(\s)-&gt;(\s)/g,'$1→$2');
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newPerm(n,prev){if(n<2)return[...Array(n).keys()];let p;let k=0;do{p=shuffle([...Array(n).keys()]);k++}while(k<20&&(p.every((v,i)=>v===i)||(prev&&p.join()===prev.join())));return p}
+
+/* ---------- Speicher (nur im Browser) ---------- */
+let S={profiles:{},current:null};
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const prof=()=>S.profiles[S.current]||null;
+function data(){const p=prof();if(!p)return{a:{},x:{}};p.d=p.d||{a:{},x:{}};return p.d}
+function touch(){const p=prof();if(p){p.changed=Date.now()}save()}
+const getA=k=>data().a[k]||0;
+function setA(k,v){data().a[k]=v;touch()}
+const getX=k=>data().x[k]||{};
+function setX(k,o){data().x[k]=o;touch()}
+let UI={open:{}};try{UI=JSON.parse(localStorage.getItem(KEY+'-ui'))||UI}catch(e){}
+const ui=()=>{UI.open=UI.open||{};return UI};function saveUi(){try{localStorage.setItem(KEY+'-ui',JSON.stringify(UI))}catch(e){}}
+function newProfile(name){const id='p'+Date.now().toString(36);S.profiles[id]={name:name.trim().slice(0,30),d:{a:{},x:{}},saved:null,changed:null};S.current=id;save();return id}
+
+/* ---------- Parser für die Textdateien ---------- */
+function parseKurse(t){return(t||'').split('\n').filter(l=>l.includes('|')&&!/^\s*(#|Eine Zeile)/.test(l)).map(l=>{const[f,s,id,g]=l.split('|').map(x=>x.trim());return{fach:f,stufe:s,id,glossar:(g||f).toLowerCase()}}).filter(k=>k.id)}
+function parseListe(t){
+  const L={titel:'',secs:[],items:[]};let sec=null;
+  for(const raw of(t||'').split('\n')){const l=raw.trim();if(!l)continue;
+    let m;
+    if(m=l.match(/^Titel:\s*(.*)$/))L.titel=m[1];
+    else if(m=l.match(/^#\s+(.*)$/)){sec={name:m[1],nach:[],items:[]};L.secs.push(sec)}
+    else if(m=l.match(/^Nachlesen:\s*(.*)$/)){if(sec)sec.nach=m[1].split(/\s;\s|;\s/).map(x=>x.trim()).filter(Boolean)}
+    else if(m=l.match(/^(\d+)\.\s+(.*)$/)){if(!sec){sec={name:'',nach:[],items:[]};L.secs.push(sec)}const it={nr:+m[1],text:m[2],sec};sec.items.push(it);L.items.push(it)}
+  }return L}
+function parseGlossar(t){
+  const G=[];
+  for(const raw of(t||'').split('\n')){const l=raw.trim();if(!l||/^(#|Eine Zeile)/.test(l))continue;
+    const m=l.match(/^([^:(]+?)\s*(?:\(auch:\s*([^)]*)\))?\s*:\s*(.+)$/);
+    if(m)G.push({name:m[1].trim(),alias:(m[2]||'').split(',').map(x=>x.trim()).filter(Boolean),def:m[3]});
+  }return G.sort((a,b)=>a.name.localeCompare(b.name,'de'))}
+const KEYS=['Frage','Hinweis','Erklärung','Lösung','Einheit','Toleranz','Text','Musterlösung'];
+function parseKarte(t){
+  const K={info:[],begriffe:[],ex:[]};let cur=null;
+  for(const raw of(t||'').split('\n')){
+    const h=raw.match(/^#\s+(.*)$/);
+    if(h){const n=h[1].trim();
+      if(/^Infotafel/i.test(n))cur={k:'info'};
+      else if(/^Begriffe/i.test(n))cur={k:'beg'};
+      else if(/^Übung/i.test(n)){const m=n.match(/^Übung\s+(\S+)(?:\s*\|?\s*AFB\s*(I{1,3}))?/i);cur={k:'ex',typ:(m?m[1]:'mc').toLowerCase(),afb:m&&m[2]?m[2].toUpperCase():'',f:{},opts:[],pairs:[],steps:[],last:null};K.ex.push(cur)}
+      else cur=null;continue}
+    if(!cur)continue;
+    if(cur.k==='info'){K.info.push(raw);continue}
+    if(cur.k==='beg'){K.begriffe.push(...raw.split(',').map(x=>x.trim()).filter(Boolean));continue}
+    const l=raw.trim();if(!l){continue}
+    let m;
+    if(m=l.match(new RegExp('^('+KEYS.join('|')+'):\\s*(.*)$'))){cur.f[m[1]]=m[2];cur.last=m[1]}
+    else if(m=l.match(/^-\s*\[( |x|X)\]\s*(.*)$/)){cur.opts.push({t:m[2],ok:m[1]!==' '});cur.last=null}
+    else if(m=l.match(/^-\s*(.+?)\s+=\s+(.+)$/)){cur.pairs.push([m[1],m[2]]);cur.last=null}
+    else if(m=l.match(/^\d+\.\s+(.*)$/)){cur.steps.push(m[1]);cur.last=null}
+    else if(cur.last)cur.f[cur.last]+='\n'+l;
+  }return K}
+function parseNum(s){
+  if(s==null)return NaN;
+  let t=String(s).replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  t=t.replace(/[·*×xX]10\^\{?(-?\d+)\}?/,'e$1').replace(/^10\^\{?(-?\d+)\}?$/,'1e$1');
+  return t===''?NaN:Number(t)}
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,' ').replace(/[.,;!]+$/,'').trim();
+
+/* ---------- Block-Darstellung (Infotafel, Lösungen) ---------- */
+function blocks(lines,base){
+  let h='',para=[],list=[];
+  const flushP=()=>{if(para.length){h+='<p>'+para.map(inl).join(' ')+'</p>';para=[]}};
+  const flushL=()=>{if(list.length){h+='<ul>'+list.map(x=>'<li>'+inl(x)+'</li>').join('')+'</ul>';list=[]}};
+  for(const raw of lines){const l=raw.trim();let m;
+    if(!l){flushP();flushL();continue}
+    if(m=l.match(/^-\s+(.*)$/)){flushP();list.push(m[1]);continue}
+    flushL();
+    if(m=l.match(/^Formel:\s*(.*)$/)){flushP();h+='<div class="formel">'+inl(m[1])+'</div>'}
+    else if(m=l.match(/^(Merke|Achtung):\s*(.*)$/)){flushP();h+='<div class="'+m[1].toLowerCase()+'"><b>'+m[1]+':</b>'+inl(m[2])+'</div>'}
+    else if(m=l.match(/^Bild:\s*(.*)$/)){flushP();const src=m[1].trim();if(!/^(https?:|\/\/|javascript:|data:)/i.test(src))h+='<div class="bild"><img alt="" loading="lazy" src="'+esc(base+src)+'"></div>'}
+    else if(m=l.match(/^Simulation:\s*(.*?)\s*\|\s*(https?:\/\/\S+)$/)){flushP();h+='<p><a href="'+esc(m[2])+'" target="_blank" rel="noopener">Simulation: '+esc(m[1])+' ↗</a></p>'}
+    else para.push(l);
+  }flushP();flushL();return h}
+const text2html=s=>blocks(String(s||'').split('\n'),'');
+
+/* ---------- Glossar-Verlinkung ---------- */
+function glossMap(G){const m=new Map();for(const g of G){m.set(g.name.toLowerCase(),g);for(const a of g.alias)m.set(a.toLowerCase(),g)}return m}
+function linkTerms(root,G){
+  if(!G.length)return;const map=glossMap(G);
+  const names=[...map.keys()].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  let re;try{re=new RegExp('(?<![\\p{L}-])('+names.join('|')+')(?=\\p{L}{0,2}(?!\\p{L}))','giu')}catch(e){return}
+  const done=new Set();const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.formel,a,.term,sub,sup')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const n of nodes){const t=n.nodeValue;re.lastIndex=0;let m,last=0,frag=null;
+    while(m=re.exec(t)){const g=map.get(m[1].toLowerCase());if(!g||done.has(g.name))continue;done.add(g.name);
+      frag=frag||document.createDocumentFragment();frag.append(t.slice(last,m.index));
+      const sp=document.createElement('span');sp.className='term';sp.tabIndex=0;sp.dataset.t=g.name;sp.textContent=m[1];frag.append(sp);last=m.index+m[1].length}
+    if(frag){frag.append(t.slice(last));n.replaceWith(frag)}}
+}
+let curGloss=[],curGlossId='';
+const sheet=document.getElementById('sheet');
+function openTerm(name){const g=curGloss.find(x=>x.name===name);if(!g)return;
+  document.getElementById('shT').textContent=g.name;document.getElementById('shD').innerHTML=inl(g.def);
+  document.getElementById('shL').href='#glossar-'+curGlossId;sheet.classList.add('show')}
+document.getElementById('shX').onclick=()=>sheet.classList.remove('show');
+document.getElementById('shL').onclick=()=>sheet.classList.remove('show');
+document.addEventListener('click',e=>{const t=e.target.closest('.term');if(t)openTerm(t.dataset.t)});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.term');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTerm(t.dataset.t)}if(e.key==='Escape')sheet.classList.remove('show')});
+
+/* ---------- Daten laden ---------- */
+async function kurse(){return parseKurse(await load('kurse.md'))}
+async function kurs(id){const K=(await kurse()).find(k=>k.id===id);if(!K)return null;
+  K.liste=parseListe(await load('kurse/'+id+'/liste.md'));
+  K.gloss=parseGlossar(await load('glossar/'+K.glossar+'.md'));return K}
+async function karte(id,nr){const t=await load('kurse/'+id+'/karten/'+nr+'.md');return t?parseKarte(t):null}
+function exStats(id,nr,k){let ok=0,sol=0;const n=k?k.ex.length:0;
+  for(let i=0;i<n;i++){const s=getX(id+':'+nr+':'+i).s;if(s==='g'||s==='o3')ok++;else if(s==='l'||s==='o2'||s==='o1')sol++}return{n,ok,sol}}
+function ampelBar(id,items){let c={3:0,2:0,1:0};for(const it of items){const a=getA(id+':'+it.nr);if(a)c[a]++}const n=items.length||1;
+  return'<div class="bar" role="img" aria-label="'+c[3]+' kann ich, '+c[2]+' unsicher, '+c[1]+' noch nicht, '+(items.length-c[3]-c[2]-c[1])+' offen"><i class="g" style="width:'+c[3]/n*100+'%"></i><i class="y" style="width:'+c[2]/n*100+'%"></i><i class="r" style="width:'+c[1]/n*100+'%"></i></div><div class="small mut">'+c[3]+' kann ich · '+c[2]+' unsicher · '+c[1]+' noch nicht · '+(items.length-c[3]-c[2]-c[1])+' nicht eingeschätzt</div>'}
+
+function exTotals(id,items,cards){const T={n:0,ok:0,sol:0,tried:0};
+  items.forEach((it,j)=>{const k=cards[j];if(!k)return;k.ex.forEach((_,i)=>{const x=getX(id+':'+it.nr+':'+i);T.n++;
+    if(x.s==='g'||x.s==='o3')T.ok++;else if(x.s)T.sol++;if(x.s||x.n)T.tried++})});return T}
+function exBar(t){const n=t.n||1,wrong=t.tried-t.ok-t.sol;
+  return'<div class="bar" role="img" aria-label="'+t.ok+' richtig, '+t.tried+' bearbeitet von '+t.n+'"><i class="g" style="width:'+t.ok/n*100+'%"></i><i class="y" style="width:'+t.sol/n*100+'%"></i><i class="r" style="width:'+wrong/n*100+'%"></i></div><div class="small mut">'+t.ok+' richtig · '+t.tried+' bearbeitet · '+t.n+' insgesamt'+(t.sol?' · '+t.sol+' mit Lösung/teilweise':'')+'</div>'}
+/* ---------- Erinnerung ans Sichern ---------- */
+function banner(){const p=prof();if(!p||!p.changed)return'';const ref=p.saved||null;
+  if(ref&&ref>=p.changed)return'';const since=ref||p.created||p.changed;const days=Math.floor((Date.now()-(ref||0))/864e5);
+  if(ref&&days<REMIND_DAYS)return'';if(!ref&&Object.keys(data().x).length+Object.keys(data().a).length<5)return'';
+  return'<div class="banner"><p>'+(ref?'Du hast deinen Lernstand seit '+days+' Tagen nicht gesichert.':'Du hast deinen Lernstand noch nie gesichert.')+' Er liegt nur in diesem Browser.</p><a href="#profil"><button type="button" class="pri">Jetzt sichern</button></a></div>'}
+
+/* ---------- Ansichten ---------- */
+async function vStart(){const tok=routing;
+  if(!prof()){if(tok!==routing)return;app.innerHTML='<h1>Willkommen!</h1><p>Lege ein Profil an. Ein Spitzname genügt. Dein Lernstand wird nur in diesem Browser gespeichert, nichts wird verschickt.</p><form id="np" class="stack" style="max-width:420px"><label for="nn">Dein Spitzname</label><input id="nn" required maxlength="30" autocomplete="off"><button class="pri">Los geht’s</button></form>';
+    document.getElementById('np').onsubmit=e=>{e.preventDefault();const v=document.getElementById('nn').value.trim();if(v){newProfile(v);route()}};return}
+  const K=await kurse();
+  let h=banner()+'<h1>Hallo '+esc(prof().name)+'!</h1>';
+  let T={n:0,ok:0,sol:0,tried:0},tiles='';
+  for(const k of K){const L=parseListe(await load('kurse/'+k.id+'/liste.md'));
+    const cards=await Promise.all(L.items.map(it=>karte(k.id,it.nr)));const t=exTotals(k.id,L.items,cards);for(const x in T)T[x]+=t[x];
+    tiles+='<a class="tile" data-fach="'+esc(k.fach.toLowerCase())+'" href="#kurs-'+esc(k.id)+'"><h2 style="color:var(--acc)">'+esc(k.fach)+'</h2><div>'+esc(k.stufe)+' · '+esc(L.titel)+'</div>'+
+      '<div class="small" style="margin-top:12px"><b>Selbsteinschätzung</b></div>'+ampelBar(k.id,L.items)+
+      '<div class="small" style="margin-top:12px"><b>Übungen</b></div>'+exBar(t)+'</a>'}
+  h+='<div class="sum"><div><span class="big">'+T.ok+'</span><span class="small mut">richtig gelöst</span></div><div><span class="big">'+T.tried+'</span><span class="small mut">bearbeitet</span></div><div><span class="big">'+T.n+'</span><span class="small mut">Übungen insgesamt</span></div></div>';
+  if(tok!==routing)return;app.innerHTML=h+'<h2 style="margin-top:24px">Deine Kurse</h2><div class="grid">'+tiles+(K.length?'':'<p class="empty">Noch keine Kurse eingetragen.</p>')+'</div>';
+}
+async function vKurs(id){const tok=routing;
+  const K=await kurs(id);if(!K){if(tok!==routing)return;app.innerHTML='<p class="empty">Kurs nicht gefunden.</p>';return}
+  if(tok===routing)document.body.dataset.fach=K.fach.toLowerCase();
+  const cards=await Promise.all(K.liste.items.map(it=>karte(id,it.nr)));
+  const byNr=new Map(K.liste.items.map((it,i)=>[it.nr,cards[i]]));
+  let h=banner()+'<div class="crumb"><a href="#">Start</a> › '+esc(K.fach)+' '+esc(K.stufe)+'</div><h1>'+esc(K.liste.titel||'Ich-kann-Liste')+'</h1><p class="mut">'+esc(K.fach)+' · '+esc(K.stufe)+'</p>'+ampelBar(id,K.liste.items)+
+   '<div class="acts"><input id="q" type="search" placeholder="Suchen, z. B. Kondensator" style="flex:1 1 220px"><a href="#glossar-'+esc(K.glossar)+'"><button type="button">Glossar A–Z</button></a></div>';
+  const openSet=new Set(ui().open[id]||[]);
+  K.liste.secs.forEach((s,si)=>{const c={3:0,2:0,1:0};let eok=0,en=0;for(const it of s.items){const a=getA(id+':'+it.nr);if(a)c[a]++;const x=exStats(id,it.nr,byNr.get(it.nr));eok+=x.ok;en+=x.n}const n=s.items.length||1;
+    h+='<details class="sec" data-si="'+si+'"'+(openSet.has(si)?' open':'')+'><summary><span class="st"><h2>'+esc(s.name)+'</h2><span class="small mut">'+s.items.length+' Punkte · '+c[3]+' kann ich'+(en?' · Übungen '+eok+'/'+en:'')+'</span><span class="bar mini"><i class="g" style="width:'+c[3]/n*100+'%"></i><i class="y" style="width:'+c[2]/n*100+'%"></i><i class="r" style="width:'+c[1]/n*100+'%"></i></span></span><span class="chev" aria-hidden="true"></span></summary><ul class="items">';
+    for(const it of s.items){const k=byNr.get(it.nr),st=exStats(id,it.nr,k),a=getA(id+':'+it.nr);
+      h+='<li data-q="'+esc((it.text+' '+s.name).toLowerCase())+'"><a href="#karte-'+esc(id)+'-'+it.nr+'"><span class="nr">'+it.nr+'</span><span>Ich kann '+inl(it.text)+'</span><span class="meta">'+(k?(st.n?'<span class="chip'+(st.ok===st.n?' ok':'')+'">'+st.ok+'/'+st.n+'</span>':''):'<span class="chip">in Arbeit</span>')+'<span class="dot a'+a+'" title="Selbsteinschätzung"></span></span></a></li>'}
+    h+='</ul></details>'});
+  if(tok!==routing)return;app.innerHTML=h+'<div class="acts" style="margin-top:14px"><button type="button" id="allO">Alle aufklappen</button><button type="button" id="allC">Alle zuklappen</button></div>';
+  const remember=()=>{const u=ui();u.open[id]=[...app.querySelectorAll('details.sec[open]')].map(d=>+d.dataset.si);saveUi()};
+  app.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(!searching)remember()}));
+  document.getElementById('allO').onclick=()=>app.querySelectorAll('details.sec').forEach(d=>d.open=true);
+  document.getElementById('allC').onclick=()=>app.querySelectorAll('details.sec').forEach(d=>d.open=false);
+  let searching=false,before=null;
+  document.getElementById('q').oninput=e=>{const q=e.target.value.toLowerCase().trim();
+    for(const li of app.querySelectorAll('.items li'))li.hidden=q&&!li.dataset.q.includes(q);
+    if(q&&!searching){searching=true;before=[...app.querySelectorAll('details.sec')].map(d=>d.open)}
+    for(const s of app.querySelectorAll('.sec')){s.hidden=![...s.querySelectorAll('li')].some(li=>!li.hidden);if(q)s.open=!s.hidden}
+    if(!q&&searching){app.querySelectorAll('details.sec').forEach((d,i)=>d.open=before[i]);setTimeout(()=>{searching=false},0)}};
+}
+let lastTab='info';
+async function vKarte(id,nr){const tok=routing;
+  const K=await kurs(id);if(!K){if(tok!==routing)return;app.innerHTML='<p class="empty">Kurs nicht gefunden.</p>';return}
+  if(tok===routing)document.body.dataset.fach=K.fach.toLowerCase();curGloss=K.gloss;curGlossId=K.glossar;
+  const idx=K.liste.items.findIndex(i=>i.nr===nr),it=K.liste.items[idx];if(!it){if(tok!==routing)return;app.innerHTML='<p class="empty">Karte nicht gefunden.</p>';return}
+  const k=await karte(id,nr),ak=id+':'+nr,a=getA(ak),st=exStats(id,nr,k);
+  {const si=K.liste.secs.indexOf(it.sec),u=ui(),o=new Set(u.open[id]||[]);if(!o.has(si)){o.add(si);u.open[id]=[...o];saveUi()}}
+  const prev=K.liste.items[idx-1],next=K.liste.items[idx+1];
+  let h=banner()+'<div class="crumb"><a href="#">Start</a> › <a href="#kurs-'+esc(id)+'">'+esc(K.fach)+' '+esc(K.stufe)+'</a> › '+esc(it.sec.name)+'</div><article class="lk"><div class="lk-head"><div class="nr">Nr. '+nr+' · '+esc(it.sec.name)+'</div><h1>Ich kann '+inl(it.text)+'</h1></div>'+
+   '<div class="ampel" role="group" aria-label="Selbsteinschätzung"><span class="lbl">Wie sicher bist du?</span>'+[[3,'Kann ich'],[2,'Unsicher'],[1,'Noch nicht']].map(([v,t])=>'<button type="button" data-a="'+v+'" aria-pressed="'+(a===v)+'"><span class="dot a'+v+'"></span>'+t+'</button>').join('')+'</div>';
+  if(it.sec.nach.length)h+='<div class="nach"><b>Zum Nachlesen</b><ul>'+it.sec.nach.map(x=>'<li>'+inl(x)+'</li>').join('')+'</ul></div>';
+  if(!k){h+='<div class="pane empty">Diese Lernkarte ist noch in Arbeit. Nutze bis dahin die Orte zum Nachlesen.</div></article>'}
+  else{const tabs=[['info','Infotafel'],['beg','Begriffe'],['ex','Übungen '+st.ok+'/'+st.n]].filter(([t])=>t!=='info'||k.info.join('').trim()).filter(([t])=>t!=='beg'||k.begriffe.length).filter(([t])=>t!=='ex'||k.ex.length);
+    if(!tabs.some(t=>t[0]===lastTab))lastTab=tabs[0]?tabs[0][0]:'info';
+    h+='<div class="tabs" role="tablist">'+tabs.map(([t,l])=>'<button type="button" role="tab" data-tab="'+t+'" aria-selected="'+(t===lastTab)+'">'+esc(l)+'</button>').join('')+'</div><div class="pane" id="pane"></div></article>'}
+  h+='<div class="nav2">'+(prev?'<a href="#karte-'+esc(id)+'-'+prev.nr+'"><button type="button">← Nr. '+prev.nr+'</button></a>':'<span></span>')+(next?'<a href="#karte-'+esc(id)+'-'+next.nr+'"><button type="button">Nr. '+next.nr+' →</button></a>':'')+'</div>';
+  if(tok!==routing)return;app.innerHTML=h;
+  app.querySelectorAll('.ampel button').forEach(b=>b.onclick=()=>{const v=+b.dataset.a;setA(ak,getA(ak)===v?0:v);app.querySelectorAll('.ampel button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.a===getA(ak))))});
+  if(!k)return;
+  const pane=document.getElementById('pane');
+  const show=t=>{lastTab=t;app.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));pane.innerHTML='';
+    if(t==='info'){pane.innerHTML=blocks(k.info,'kurse/'+id+'/');linkTerms(pane,K.gloss)}
+    else if(t==='beg'){const map=glossMap(K.gloss);pane.innerHTML='<dl class="gl">'+k.begriffe.map(b=>{const g=map.get(b.toLowerCase());return'<dt>'+esc(g?g.name:b)+'</dt><dd>'+(g?inl(g.def):'<span class="mut">Noch nicht im Glossar.</span>')+'</dd>'}).join('')+'</dl><p class="small" style="margin-top:16px"><a href="#glossar-'+esc(K.glossar)+'">Ganzes Glossar öffnen</a></p>'}
+    else{k.ex.forEach((ex,i)=>{const el=document.createElement('section');el.className='ex';pane.append(el);mountEx(el,ex,id+':'+nr+':'+i,i+1,()=>{const s2=exStats(id,nr,k);const tb=app.querySelector('[data-tab=ex]');if(tb)tb.textContent='Übungen '+s2.ok+'/'+s2.n})})}};
+  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+  show(lastTab);
+}
+async function vGlossar(g){const tok=routing;
+  const G=parseGlossar(await load('glossar/'+g+'.md'));curGloss=G;curGlossId=g;
+  const K=(await kurse()).find(k=>k.glossar===g);if(K)if(tok===routing)document.body.dataset.fach=K.fach.toLowerCase();
+  let h='<div class="crumb"><a href="#">Start</a>'+(K?' › <a href="#kurs-'+esc(K.id)+'">'+esc(K.fach)+' '+esc(K.stufe)+'</a>':'')+' › Glossar</div><h1>Glossar '+esc(K?K.fach:g)+'</h1><p class="mut">'+G.length+' Begriffe</p><input id="q" type="search" placeholder="Begriff suchen"><dl class="gl" id="gl">';
+  let L='';for(const x of G){const f=x.name[0].toUpperCase();if(f!==L){L=f;h+='<h2 style="margin-top:22px;color:var(--acc)" data-l>'+esc(f)+'</h2>'}
+    h+='<div data-q="'+esc((x.name+' '+x.alias.join(' ')+' '+x.def).toLowerCase())+'"><dt>'+esc(x.name)+(x.alias.length?' <span class="mut small">(auch: '+esc(x.alias.join(', '))+')</span>':'')+'</dt><dd>'+inl(x.def)+'</dd></div>'}
+  if(tok!==routing)return;app.innerHTML=h+'</dl>'+(G.length?'':'<p class="empty">Noch keine Begriffe.</p>');
+  document.getElementById('q').oninput=e=>{const q=e.target.value.toLowerCase().trim();app.querySelectorAll('#gl div').forEach(d=>d.hidden=q&&!d.dataset.q.includes(q));app.querySelectorAll('#gl [data-l]').forEach(hh=>{let n=hh.nextElementSibling,any=false;while(n&&n.tagName==='DIV'){if(!n.hidden)any=true;n=n.nextElementSibling}hh.hidden=!any})};
+}
+
+/* ---------- Sichern & Laden ---------- */
+const b64=u8=>{let s='';u8.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(s);return Uint8Array.from(bin,c=>c.charCodeAt(0))};
+async function pipe(u8,stream){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer())}
+async function makeCode(){const p=prof();const json=new TextEncoder().encode(JSON.stringify({v:1,n:p.name,d:data()}));
+  if('CompressionStream'in window){try{return'LK1-'+b64(await pipe(json,new CompressionStream('deflate-raw')))}catch(e){}}return'LK0-'+b64(json)}
+async function readCode(code){code=code.trim().replace(/\s/g,'');let u8;
+  if(code.startsWith('LK1-'))u8=await pipe(unb64(code.slice(4)),new DecompressionStream('deflate-raw'));
+  else if(code.startsWith('LK0-'))u8=unb64(code.slice(4));
+  else if(code.startsWith('{'))u8=new TextEncoder().encode(code);else throw new Error('code');
+  const o=JSON.parse(new TextDecoder().decode(u8));if(!o||!o.d||!o.n)throw new Error('code');return o}
+function importObj(o){let id=Object.keys(S.profiles).find(k=>S.profiles[k].name===o.n);if(!id)id=newProfile(o.n);
+  S.profiles[id].d={a:o.d.a||{},x:o.d.x||{}};S.profiles[id].saved=Date.now();S.profiles[id].changed=Date.now();S.current=id;save();return o.n}
+async function vProfil(){
+  const p=prof();
+  let h='<div class="crumb"><a href="#">Start</a> › Profil</div><h1>Profil & Lernstand</h1>';
+  if(p){h+='<div class="card"><h2>Stand sichern</h2><p>Dein Lernstand liegt nur in diesem Browser. Sichere ihn als Code und bewahre ihn auf, z. B. in deinen Notizen. Damit kannst du ihn auf jedem Gerät wieder laden.</p><div class="acts"><button type="button" class="pri" id="mk">Code erzeugen</button><button type="button" id="dl">Als Datei speichern</button></div><div id="codeBox" hidden style="margin-top:12px"><textarea id="code" rows="4" readonly></textarea><div class="acts"><button type="button" id="cp">Kopieren</button><span id="cpm" class="mut small" style="align-self:center"></span></div></div>'+(p.saved?'<p class="small mut">Zuletzt gesichert: '+new Date(p.saved).toLocaleString('de-DE')+'</p>':'')+'</div>'}
+  h+='<div class="card"><h2>Stand laden</h2><p>Füge einen gesicherten Code ein oder wähle eine gesicherte Datei.</p><textarea id="inCode" rows="3" placeholder="LK1-…"></textarea><div class="acts"><button type="button" class="pri" id="ld">Code laden</button><label class="chip" style="padding:10px 14px;cursor:pointer">Datei wählen<input type="file" id="fi" accept=".json,.txt" hidden></label></div><p id="ldm" class="small" style="margin-top:8px"></p></div>';
+  h+='<div class="card"><h2>Profile auf diesem Gerät</h2>'+Object.entries(S.profiles).map(([id,x])=>'<div class="prof"><span>'+esc(x.name)+(id===S.current?' <span class="chip ok">aktiv</span>':'')+'</span>'+(id!==S.current?'<button type="button" data-sw="'+id+'">Wechseln</button>':'')+'<button type="button" data-del="'+id+'">Löschen</button></div>').join('')+
+   '<form id="np" class="acts" style="margin-top:12px"><input id="nn" placeholder="Neues Profil: Spitzname" maxlength="30" style="flex:1 1 200px" required><button>Anlegen</button></form><p id="delm" class="small"></p></div>';
+  app.innerHTML=h;
+  const $=i=>document.getElementById(i);
+  if(p){$('mk').onclick=async()=>{const c=await makeCode();$('code').value=c;$('codeBox').hidden=false;p.saved=Date.now();save();$('cpm').textContent='Code erzeugt, Stand gilt als gesichert.'};
+    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('cpm').textContent='Kopiert.'}catch(e){$('code').select();$('cpm').textContent='Bitte markierten Text selbst kopieren.'}};
+    $('dl').onclick=async()=>{const c=await makeCode();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));a.download='lernstand-'+p.name.replace(/[^\wäöüß-]/gi,'_')+'.txt';document.body.append(a);a.click();a.remove();p.saved=Date.now();save()}}
+  const doLoad=async c=>{try{const o=await readCode(c);const n=importObj(o);$('ldm').textContent='Lernstand von „'+n+'“ geladen.';setTimeout(vProfil,900)}catch(e){$('ldm').textContent='Der Code konnte nicht gelesen werden. Prüfe, ob er vollständig ist.'}};
+  $('ld').onclick=()=>doLoad($('inCode').value);
+  $('fi').onchange=async e=>{const f=e.target.files[0];if(f)doLoad(await f.text())};
+  app.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{S.current=b.dataset.sw;save();vProfil()});
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){delete S.profiles[b.dataset.del];if(S.current===b.dataset.del)S.current=Object.keys(S.profiles)[0]||null;save();vProfil()}else{b.dataset.armed=1;b.textContent='Wirklich löschen?';$('delm').textContent='Der Lernstand dieses Profils geht verloren, wenn er nicht gesichert ist.'}});
+  $('np').onsubmit=e=>{e.preventDefault();const v=$('nn').value.trim();if(v){newProfile(v);vProfil()}};
+}
+
+/* ---------- Übungen ---------- */
+const TYPNAME={mc:'Multiple Choice',zuordnen:'Zuordnen','lücke':'Lückentext',luecke:'Lückentext',rechnen:'Rechnen',reihenfolge:'Reihenfolge',offen:'Offene Aufgabe'};
+function mountEx(el,ex,key,num,onChange){
+  const typ=ex.typ==='luecke'?'lücke':ex.typ;
+  let st=Object.assign({n:0},getX(key)),timer=null;
+  const put=()=>{setX(key,st);onChange()};
+  const chip=()=>st.s==='g'?'<span class="chip ok">gelöst</span>':st.s==='l'?'<span class="chip sol">mit Lösung</span>':st.s==='o3'?'<span class="chip ok">vollständig</span>':st.s==='o2'?'<span class="chip sol">teilweise</span>':st.s==='o1'?'<span class="chip">noch nicht</span>':(st.n?'<span class="chip">'+st.n+' Fehlversuch'+(st.n>1?'e':'')+'</span>':'');
+  const head=()=>'<div class="ex-top"><b>Aufgabe '+num+'</b><span class="chip">'+esc(TYPNAME[typ]||typ)+'</span>'+(ex.afb?'<span class="chip">AFB '+esc(ex.afb)+'</span>':'')+chip()+'</div>';
+  const frage=ex.f.Frage?'<div>'+text2html(ex.f.Frage)+'</div>':'';
+  let perm=null,ans=null; /* ans: aktuelle Eingabe je Typ */
+  const fb=(cls,html)=>{const f=el.querySelector('.fb');f.className='fb show '+cls;f.innerHTML=html};
+  const erkl=()=>ex.f.Erklärung?'<p><b>Erklärung:</b></p>'+text2html(ex.f.Erklärung):'';
+
+  if(typ==='offen'){
+    const draw=()=>{el.innerHTML=head()+frage+'<textarea rows="4" placeholder="Deine Antwort (wird nur hier gespeichert)">'+esc(st.t||'')+'</textarea><div class="acts"><button type="button" class="pri" data-show>Musterlösung zeigen</button></div><div class="fb"></div>';
+      const ta=el.querySelector('textarea');ta.oninput=()=>{st.t=ta.value;setX(key,st)};
+      const reveal=()=>{fb('info','<p><b>Musterlösung:</b></p>'+text2html(ex.f.Musterlösung)+'<p style="margin-top:10px"><b>Wie gut war deine Antwort?</b></p><div class="acts">'+[['o3','Vollständig'],['o2','Teilweise'],['o1','Noch nicht']].map(([v,t])=>'<button type="button" data-sb="'+v+'" aria-pressed="'+(st.s===v)+'">'+t+'</button>').join('')+'</div>');
+        el.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{st.s=b.dataset.sb;put();draw();reveal()})};
+      el.querySelector('[data-show]').onclick=reveal;if(st.s)reveal()};
+    draw();return}
+
+  /* Typ-spezifisch: build(), read/check(), solution() */
+  const T={
+    mc:{multi:ex.opts.filter(o=>o.ok).length>1,
+      build(){perm=newPerm(ex.opts.length,perm);ans=new Set();return'<p class="small mut">'+(this.multi?'Mehrere Antworten sind richtig.':'Eine Antwort ist richtig.')+'</p><div class="opts">'+perm.map(i=>'<button type="button" data-o="'+i+'" aria-pressed="false">'+inl(ex.opts[i].t)+'</button>').join('')+'</div>'},
+      bind(){el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(!this.multi){ans.clear();el.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed','false'))}
+        if(ans.has(i))ans.delete(i);else ans.add(i);b.setAttribute('aria-pressed',String(ans.has(i)))})},
+      ready:()=>ans.size>0,check:()=>ex.opts.every((o,i)=>o.ok===ans.has(i)),
+      solution(){el.querySelectorAll('[data-o]').forEach(b=>{const i=+b.dataset.o;b.disabled=true;if(ex.opts[i].ok)b.classList.add('isok');else if(ans&&ans.has(i))b.classList.add('isbad')})}},
+    zuordnen:{
+      build(){perm=newPerm(ex.pairs.length,perm);const rp=shuffle([...ex.pairs.keys()]);
+        return perm.map(i=>'<div class="pair"><label for="'+key+'-z'+i+'">'+inl(ex.pairs[i][0])+'</label><select id="'+key+'-z'+i+'" data-z="'+i+'"><option value="">– wählen –</option>'+rp.map(j=>'<option value="'+j+'">'+esc(ex.pairs[j][1].replace(/[_^]\{?([^}\s]*)\}?/g,'$1'))+'</option>').join('')+'</select></div>').join('')},
+      bind(){},ready:()=>[...el.querySelectorAll('[data-z]')].every(s=>s.value!==''),
+      check(){let ok=true;el.querySelectorAll('[data-z]').forEach(s=>{const r=s.value!==''&&ex.pairs[+s.value][1]===ex.pairs[+s.dataset.z][1];s.classList.toggle('bad',!r);if(!r)ok=false});return ok},
+      solution(){el.querySelectorAll('[data-z]').forEach(s=>{s.value=s.dataset.z;s.classList.remove('bad');s.disabled=true})}},
+    'lücke':{gaps:[],
+      build(){this.gaps=[];let i=0;const t=String(ex.f.Text||'').replace(/\[\[(.+?)\]\]/g,(m,g)=>{this.gaps.push(g.split('|').map(x=>x.trim()));return'@@'+(i++)+'@@'});
+        return'<p>'+inl(t).replace(/@@(\d+)@@/g,(m,n)=>'<input class="gap" data-g="'+n+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lücke '+(+n+1)+'">')+'</p>'},
+      bind(){},ready:()=>[...el.querySelectorAll('[data-g]')].every(x=>x.value.trim()),
+      check(){let ok=true;el.querySelectorAll('[data-g]').forEach(x=>{const r=this.gaps[+x.dataset.g].some(a=>norm(a)===norm(x.value));x.classList.toggle('bad',!r);if(!r)ok=false});return ok},
+      solution(){el.querySelectorAll('[data-g]').forEach(x=>{x.value=this.gaps[+x.dataset.g][0];x.classList.remove('bad');x.disabled=true})}},
+    rechnen:{
+      build(){return'<div class="num"><input data-n inputmode="decimal" autocomplete="off" placeholder="z. B. 3,2 · 10^5 oder 3,2e5" aria-label="Ergebnis">'+(ex.f.Einheit?'<span>'+inl(ex.f.Einheit)+'</span>':'')+'</div><p class="small mut">Zehnerpotenzen kannst du als 3,2·10^5 oder 3,2e5 eingeben.</p>'},
+      bind(){},ready:()=>el.querySelector('[data-n]').value.trim()!=='',
+      check(){const v=parseNum(el.querySelector('[data-n]').value),soll=parseNum(ex.f.Lösung);const tol=(parseFloat(String(ex.f.Toleranz||'1').replace(',','.'))||1)/100;
+        const ok=isFinite(v)&&Math.abs(v-soll)<=Math.abs(soll)*tol+(soll===0?1e-12:0);el.querySelector('[data-n]').classList.toggle('bad',!ok);
+        if(!isFinite(v))this.msg='Die Eingabe ist keine Zahl.';else this.msg='';return ok},
+      solution(){const i=el.querySelector('[data-n]');i.value=ex.f.Lösung||'';i.classList.remove('bad');i.disabled=true}},
+    reihenfolge:{
+      build(){perm=newPerm(ex.steps.length,perm);ans=perm.slice();return'<p class="small mut">Ordne mit den Pfeilen.</p><ol class="ord">'+this.items()+'</ol>'},
+      items:()=>ans.map((i,p)=>'<li><span>'+inl(ex.steps[i])+'</span><button type="button" data-up="'+p+'" aria-label="nach oben" '+(p===0?'disabled':'')+'>↑</button><button type="button" data-dn="'+p+'" aria-label="nach unten" '+(p===ans.length-1?'disabled':'')+'>↓</button></li>').join(''),
+      bind(){const ol=el.querySelector('.ord');ol.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=+(b.dataset.up??b.dataset.dn),q=b.dataset.up!=null?p-1:p+1;[ans[p],ans[q]]=[ans[q],ans[p]];ol.innerHTML=this.items();const nb=ol.querySelector('[data-'+(b.dataset.up!=null?'up':'dn')+'="'+q+'"]');if(nb&&!nb.disabled)nb.focus()}},
+      ready:()=>true,check:()=>ans.every((v,i)=>v===i),
+      solution(){ans=ex.steps.map((_,i)=>i);const ol=el.querySelector('.ord');ol.innerHTML=this.items();ol.querySelectorAll('button').forEach(b=>b.disabled=true);ol.onclick=null}}
+  };
+  const H=T[typ];if(!H){el.innerHTML=head()+'<p class="mut">Unbekannter Aufgabentyp „'+esc(ex.typ)+'“.</p>';return}
+
+  const draw=(fresh)=>{clearInterval(timer);
+    el.innerHTML=head()+frage+'<div class="body">'+H.build()+'</div><div class="fb"></div><div class="acts"><button type="button" class="pri" data-chk>Prüfen</button><button type="button" data-sol hidden>Lösung anzeigen</button></div>';
+    H.bind();
+    el.querySelector('[data-chk]').onclick=check;el.querySelector('[data-sol]').onclick=reveal;
+    if(!fresh&&(st.s==='g'||st.s==='l')&&st.done)return doneView();
+    if(st.n>=MAXFAIL)el.querySelector('[data-sol]').hidden=false;
+    if(st.until>Date.now())lock();
+  };
+  const doneView=()=>{H.solution();el.querySelector('[data-chk]').hidden=true;el.querySelector('[data-sol]').hidden=true;
+    fb(st.s==='g'?'ok':'info',(st.s==='g'?'<p><b>Richtig!</b></p>':'<p><b>Lösung:</b> Schau dir die richtige Antwort oben an.</p>')+erkl()+'<div class="acts"><button type="button" data-again>Erneut üben</button></div>');
+    el.querySelector('[data-again]').onclick=()=>{st.n=0;st.until=0;st.done=false;st.revealed=false;setX(key,st);draw(true)}};
+  function setLocked(on){el.classList.toggle('locked',on);el.querySelectorAll('.body button,.body input,.body select,[data-chk]').forEach(x=>{if(on){x.dataset.wasDis=x.disabled?1:'';x.disabled=true}else{x.disabled=!!x.dataset.wasDis;delete x.dataset.wasDis}})}
+  function lock(){setLocked(true);const tick=()=>{const r=Math.ceil((st.until-Date.now())/1000);
+      if(r<=0){clearInterval(timer);if(!el.isConnected)return;st.until=0;setX(key,st);const keep=el.querySelector('.fb').innerHTML;draw(true);fb('bad',keep.replace(/<p class="cdp">.*?<\/p>/,'')+'<p class="small">'+(typ==='mc'||typ==='zuordnen'||typ==='reihenfolge'?'Die Antworten wurden neu gemischt. ':'')+'Versuch es noch einmal.</p>');return}
+      const c=el.querySelector('.cd');if(c)c.textContent=r};
+    const f=el.querySelector('.fb');if(!f.classList.contains('show'))fb('bad','<p><b>Leider falsch.</b></p>');
+    if(!f.querySelector('.cdp'))f.insertAdjacentHTML('beforeend','<p class="cdp">Nächster Versuch in <span class="cd"></span> s</p>');
+    tick();timer=setInterval(tick,250)}
+  function check(){if(st.until>Date.now())return;
+    if(!H.ready()){fb('info','<p>Bitte beantworte zuerst alles.</p>');return}
+    if(H.check()){st.s=(st.s==='g'||!st.revealed)?'g':'l';st.done=true;st.until=0;put();el.querySelector('.ex-top').outerHTML=head();doneView();return}
+    st.n++;st.until=Date.now()+COOLDOWN;put();el.querySelector('.ex-top').outerHTML=head();
+    fb('bad','<p><b>Leider falsch.</b>'+(H.msg?' '+esc(H.msg):'')+'</p>'+(ex.f.Hinweis?'<p><b>Hinweis:</b> '+inl(ex.f.Hinweis)+'</p>':''));
+    if(st.n>=MAXFAIL)el.querySelector('[data-sol]').hidden=false;lock()}
+  function reveal(){clearInterval(timer);st.s=st.s==='g'?'g':'l';st.revealed=true;st.done=true;st.until=0;put();el.querySelector('.ex-top').outerHTML=head();setLocked(false);doneView()}
+  draw(false);
+}
+
+/* ---------- Router ---------- */
+let routing=0;
+async function route(){const my=++routing;sheet.classList.remove('show');delete document.body.dataset.fach;
+  const h=decodeURIComponent(location.hash.slice(1));let m;
+  document.getElementById('profBtn').textContent=prof()?prof().name:'Profil';
+  try{
+    if(!prof()&&h!=='profil')await vStart();
+    else if(m=h.match(/^kurs-(.+)$/))await vKurs(m[1]);
+    else if(m=h.match(/^karte-(.+)-(\d+)$/))await vKarte(m[1],+m[2]);
+    else if(m=h.match(/^glossar-(.+)$/))await vGlossar(m[1]);
+    else if(h==='profil')await vProfil();
+    else await vStart();
+  }catch(e){console.error(e);if(my===routing)app.innerHTML='<p class="empty">Hier ist etwas schiefgelaufen. Lade die Seite neu.</p>'}
+  if(my===routing)window.scrollTo(0,0);
+}
+document.getElementById('profBtn').onclick=()=>{location.hash='profil'};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
