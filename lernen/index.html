@@ -405,11 +405,11 @@ function mountEx(el,ex,key,num,onChange){
       ready:()=>ans.size>0,check:()=>ex.opts.every((o,i)=>o.ok===ans.has(i)),
       solution(){el.querySelectorAll('[data-o]').forEach(b=>{const i=+b.dataset.o;b.disabled=true;if(ex.opts[i].ok)b.classList.add('isok');else if(ans&&ans.has(i))b.classList.add('isbad')})}},
     zuordnen:{
-      build(){perm=newPerm(ex.pairs.length,perm);const rp=shuffle([...ex.pairs.keys()]);
+      build(){perm=newPerm(ex.pairs.length,perm);const seen=new Set(),rp=shuffle([...ex.pairs.keys()].filter(j=>{const t=ex.pairs[j][1];if(seen.has(t))return false;seen.add(t);return true}));
         return perm.map(i=>'<div class="pair"><label for="'+key+'-z'+i+'">'+inl(ex.pairs[i][0])+'</label><select id="'+key+'-z'+i+'" data-z="'+i+'"><option value="">– wählen –</option>'+rp.map(j=>'<option value="'+j+'">'+esc(ex.pairs[j][1].replace(/[_^]\{?([^}\s]*)\}?/g,'$1'))+'</option>').join('')+'</select></div>').join('')},
       bind(){},ready:()=>[...el.querySelectorAll('[data-z]')].every(s=>s.value!==''),
       check(){let ok=true;el.querySelectorAll('[data-z]').forEach(s=>{const r=s.value!==''&&ex.pairs[+s.value][1]===ex.pairs[+s.dataset.z][1];s.classList.toggle('bad',!r);if(!r)ok=false});return ok},
-      solution(){el.querySelectorAll('[data-z]').forEach(s=>{s.value=s.dataset.z;s.classList.remove('bad');s.disabled=true})}},
+      solution(){el.querySelectorAll('[data-z]').forEach(s=>{const t=ex.pairs[+s.dataset.z][1];s.value=String([...s.options].find(o=>o.value!==''&&ex.pairs[+o.value][1]===t).value);s.classList.remove('bad');s.disabled=true})}},
     'lücke':{gaps:[],
       build(){this.gaps=[];let i=0;const t=String(ex.f.Text||'').replace(/\[\[(.+?)\]\]/g,(m,g)=>{this.gaps.push(g.split('|').map(x=>x.trim()));return'@@'+(i++)+'@@'});
         return'<p>'+inl(t).replace(/@@(\d+)@@/g,(m,n)=>'<input class="gap" data-g="'+n+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lücke '+(+n+1)+'">')+'</p>'},

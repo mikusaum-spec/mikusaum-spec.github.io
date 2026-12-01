@@ -44,3 +44,35 @@ Elektronenmasse (auch: Masse des Elektrons): m_e = 9,109 · 10^{-31} kg.
 Energieerhaltungssatz (auch: Energieerhaltung): In einem abgeschlossenen System bleibt die Gesamtenergie erhalten; Energie wird nur umgewandelt.
 Kinetische Energie (auch: Bewegungsenergie): E_{kin} = ½ · m · v^2.
 Impulserhaltungssatz: In einem abgeschlossenen System bleibt der Gesamtimpuls p = m · v erhalten, z. B. bei Stößen.
+Formel umstellen (auch: Umstellen): Eine Gleichung so umformen, dass die gesuchte Größe allein auf einer Seite steht; auf beiden Seiten wird dieselbe Rechenoperation ausgeführt.
+SI-Einheit (auch: SI-Einheiten): Einheit des internationalen Einheitensystems, z. B. m, kg, s, A; abgeleitet z. B. N, J, C, V, F.
+Vorsatz (auch: Vorsätze): Vorsilbe vor einer Einheit für eine Zehnerpotenz: p = 10^{-12}, n = 10^{-9}, µ = 10^{-6}, m = 10^{-3}, k = 10^3, M = 10^6.
+Einheitenkontrolle: Prüfung, ob die Einheit eines Ergebnisses zur gesuchten Größe passt; deckt Fehler in Formel oder Umstellung auf.
+Signifikante Stellen: Gültige Ziffern einer Zahl ab der ersten von null verschiedenen Ziffer. Ein Ergebnis hat so viele wie die ungenaueste Angabe.
+Plausibilität: Prüfung, ob ein Ergebnis sinnvoll sein kann (Größenordnung, Vorzeichen, v < c).
+Lichtgeschwindigkeit: c ≈ 3,00 · 10^8 m/s; kein Körper mit Masse kann sie erreichen.
+Kraft: Ursache für Verformung oder Änderung der Bewegung; Vektor mit Betrag und Richtung. Einheit: 1 N = 1 kg · m/s^2.
+Gewichtskraft: Kraft, mit der ein Körper von der Erde angezogen wird: F_G = m · g, mit g = 9,81 m/s^2.
+Kräfteparallelogramm (auch: Kraftdreieck): Zeichnerisches Verfahren zum Addieren oder Zerlegen von Kräften; die Diagonale ist die Resultierende.
+Kräftegleichgewicht: Die Summe aller Kräfte auf einen Körper ist null; er ruht oder bewegt sich gleichförmig.
+Newton’sches Gesetz (auch: 2. Newton’sches Gesetz, Grundgleichung der Mechanik): F = m · a: Eine Kraft beschleunigt einen Körper umso stärker, je kleiner seine Masse ist.
+Beschleunigung: Änderung der Geschwindigkeit pro Zeit: a = Δv/Δt. Einheit: m/s^2.
+Lageenergie (auch: potentielle Energie, Höhenenergie): E_{pot} = m · g · h.
+Impuls: p = m · v; vektorielle Größe, Einheit kg · m/s.
+Gleichförmige Bewegung: Bewegung mit konstanter Geschwindigkeit: s = v · t. Es wirkt keine resultierende Kraft.
+Gleichmäßig beschleunigte Bewegung: Bewegung mit konstanter Beschleunigung: v = a · t, s = ½ · a · t^2 (aus der Ruhe).
+Waagerechter Wurf: Überlagerung einer gleichförmigen waagerechten und einer gleichmäßig beschleunigten senkrechten Bewegung; die Bahn ist eine Parabel.
+Proportionalität: Zusammenhang y ~ x: Verdoppelt sich x, verdoppelt sich y. Im Diagramm eine Ursprungsgerade.
+Steigung: Verhältnis Δy/Δx eines Graphen; bei einer Ursprungsgeraden der Proportionalitätsfaktor.
+Fläche unter dem Graphen: Produkt der Achsengrößen, z. B. I · t = Ladung oder v · t = Strecke.
+Messfehler: Abweichung des Messwerts vom wahren Wert; zufällige Fehler streuen, systematische verschieben alle Werte in eine Richtung.
+Probeladung: Kleine Ladung, mit der man ein Feld ausmisst, ohne es merklich zu verändern.
+Elektrofeldmeter: Messgerät für die elektrische Feldstärke; ein rotierendes Flügelrad trennt durch Influenz Ladungen, der entstehende Strom ist proportional zu E.
+Parallelschaltung: Kondensatoren liegen an derselben Spannung, die Kapazitäten addieren sich: C = C_1 + C_2 + …
+Reihenschaltung: Kondensatoren tragen dieselbe Ladung, die Kehrwerte addieren sich: 1/C = 1/C_1 + 1/C_2 + …
+Vakuum: (nahezu) luftleerer Raum; in Elektronenröhren nötig, damit Elektronen nicht mit Gasmolekülen zusammenstoßen.
+Bariumoxid: Beschichtung von Glühkathoden mit sehr kleiner Austrittsarbeit (ca. 1 eV).
+Röhrendiode: Vakuumröhre mit Glühkathode und Anode, die Strom nur in eine Richtung leitet.
+Gleichrichter: Bauteil, das Wechselstrom in (pulsierenden) Gleichstrom umwandelt.
+Leuchtschirm: Schirm, der beim Auftreffen von Elektronen leuchtet und so den Strahl sichtbar macht.
+Ablenkkondensator: Plattenkondensator in einer Elektronenröhre, dessen Feld den Elektronenstrahl senkrecht zur Flugrichtung ablenkt (Spannung U_K).
