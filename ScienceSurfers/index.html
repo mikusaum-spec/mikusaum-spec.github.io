@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Surfers</title>
+<meta name="claude:search" content="Ein Endless-Runner-Lernspiel im Stil von Subway Surfers: Ein Physiker mit wilder weißer Mähne und Schnurrbart rennt über Gleise, hält an und muss Quizfragen mit Zeitbalken beantworten. Falsche Antworten oder abgelaufene Zeit lassen ihn über eine Schranke stolpern. Fragen lassen sich als CSV-Zeilen einfügen oder als Datei laden.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* VOICE: verspieltes Arcade-Quiz, laut und freundlich, aber aufgeräumt
+   IDEA: ein Handyspiel-Runner im Gehäuse, der zum Quiz anhält
+   PICTURE: Gleise in Perspektive, Häuser, Kreidetafeln mit Formeln, der Professor im Laborkittel
+   COLOUR and TYPE: Signalgelb als Gehäuse, Taghimmel im Spiel, Baloo 2 + Nunito
+   LAYOUT: Spielbühne oben und groß, Fragenkarte über dem Himmel, Anleitung darunter */
+:root{color-scheme:light dark;--bg:light-dark(#ffcf3f,#15171e);--ink:light-dark(#1d2433,#f3efe4);--card:light-dark(#fffaf0,#22252f);--edge:light-dark(#1d2433,#000);--soft:light-dark(#5a5340,#b9b4a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bal{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #2f8cff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,32px) max(3vw,12px) 48px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:14px}
+.top h1{font-size:clamp(34px,5vw,50px);margin:0;font-weight:800}
+.top p{margin:0;font-weight:700;color:var(--soft)}
+.game{border:4px solid var(--edge);border-radius:24px;overflow:hidden;background:#1d2433;box-shadow:0 10px 0 var(--edge)}
+.stage{position:relative;height:clamp(480px,74vh,680px);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;font-family:"Baloo 2",sans-serif;font-weight:800;color:#fff}
+.chip{background:rgba(29,36,51,.78);border-radius:14px;padding:4px 12px;font-size:17px;white-space:nowrap}
+.hearts{display:flex;gap:3px}.hearts svg{width:24px;height:24px;fill:#ff4d5e;stroke:#1d2433;stroke-width:1.5}.hearts svg.lost{fill:#5b6170}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#1d2433}
+.ctrl button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#2e3648;color:#fff;font-weight:800}
+.ctrl button:hover{background:#3b4560}
+.ctrl .sp{flex:1}
+</style>
+<main class="wrap">
+  <header class="top"><h1>Science Surfers</h1><p>Lauf, Professor, lauf! Weiche den Zügen aus und beantworte die Fragen – sonst stolpert er.</p></header>
+  <section class="game">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Spielfeld: der Physiker rennt über Gleise"></canvas>
+      <div class="hud">
+        <span class="chip" id="score">0 Punkte</span>
+        <span class="chip" id="prog">Frage 0 / 0</span>
+        <span class="chip hearts" id="hearts"></span>
+      </div>
+<style>
+.qcard{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 20px));background:var(--card);color:var(--ink);border:3px solid var(--edge);border-radius:20px;padding:12px 14px 14px;box-shadow:0 6px 0 var(--edge);animation:drop .25s ease-out}
+@keyframes drop{from{transform:translate(-50%,-16px);opacity:0}}
+.qtop{display:flex;justify-content:space-between;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:15px;color:var(--soft)}
+.tbar{height:12px;border-radius:8px;background:light-dark(#e7e1cf,#3a3e4b);overflow:hidden;margin:4px 0 8px;border:2px solid var(--edge)}
+.tbar i{display:block;height:100%;width:100%;background:#2fbf71}
+.qtext{margin:0 0 10px;font-weight:800;font-size:clamp(16px,2.4vw,20px);line-height:1.3}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ans{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:14px;border:3px solid var(--edge);color:#fff;font-weight:800;font-size:clamp(14px,2vw,16px);text-align:left;line-height:1.2;box-shadow:0 4px 0 var(--edge);transition:transform .08s,opacity .2s}
+.ans:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.ans b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.28);font-family:"Baloo 2",sans-serif}
+.ans:nth-child(1){background:#f0583a}.ans:nth-child(2){background:#2f7fe8}.ans:nth-child(3){background:#16975a}.ans:nth-child(4){background:#8452e8}
+.ans:disabled{cursor:default;opacity:.4}
+.ans.ok{opacity:1;background:#14a44d;outline:4px solid #b6ffcf}
+.ans.bad{opacity:1;background:#c62828;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;font-weight:700;line-height:1.35}
+.fb.good{background:light-dark(#d7f7e3,#14382a)}.fb.bad{background:light-dark(#ffe0da,#40211f)}
+.fb p{margin:0;flex:1}
+.fb button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-weight:800}
+@media(max-width:480px){.qcard{top:46px;padding:10px}.ans{min-height:44px;font-size:13.5px}.chip{font-size:14px;padding:3px 9px}.hearts svg{width:19px;height:19px}}
+</style>
+      <div class="qcard" id="qcard" hidden>
+        <div class="qtop"><span id="qnum">Frage 1</span><span id="qtime">15 s</span></div>
+        <div class="tbar"><i id="tfill"></i></div>
+        <p class="qtext" id="qtext"></p>
+        <div class="answers" id="answers"></div>
+        <div class="fb" id="fb" hidden><p id="fbtext"></p><button id="fbnext" type="button">Weiter</button></div>
+      </div>
+<style>
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,24,34,.5)}
+.panel{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border:3px solid var(--edge);border-radius:22px;padding:20px 22px;box-shadow:0 8px 0 var(--edge);text-align:center}
+.panel h2{font-size:clamp(32px,5vw,44px);margin:0 0 6px}
+.panel p{margin:6px 0}
+.big{min-height:52px;padding:0 28px;margin-top:12px;border-radius:16px;border:3px solid var(--edge);background:#ff5a36;color:#fff;font:800 22px "Baloo 2",sans-serif;box-shadow:0 5px 0 var(--edge)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+.keys{font-size:14px;color:var(--soft)}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:10px;background:light-dark(#fff0b8,#3a3420)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{border:2px solid var(--edge);border-radius:14px;padding:6px}
+.stats b{display:block;font:800 26px "Baloo 2",sans-serif}
+.miss{text-align:left;margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.miss li{border-left:5px solid #c62828;padding:4px 10px;background:light-dark(#fff3ef,#2c2223);border-radius:0 10px 10px 0;font-size:15px}
+.miss li span{display:block;color:var(--soft);font-size:14px}
+</style>
+<style>
+.menu{width:min(680px,100%)}
+.crumbs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:2px 0 4px;font-weight:800;font-size:15px}
+.crumbs button{border:0;background:none;color:var(--soft);font-weight:800;padding:6px 4px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.crumbs span{color:var(--soft)}
+.crumbs b{padding:6px 4px}
+.mq{font:800 22px "Baloo 2",sans-serif;margin:6px 0 10px!important}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:10px 12px;border-radius:16px;border:3px solid var(--edge);background:var(--tc,#2f7fe8);color:#fff;box-shadow:0 5px 0 var(--edge);font:800 21px/1.15 "Baloo 2",sans-serif;transition:transform .08s}
+.tile small{font:700 13px Nunito,sans-serif;opacity:.92}
+.tile:hover{transform:translateY(-2px)}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+.tile.all{background:var(--card);color:var(--ink)}
+.rules{font-size:15px;margin-top:14px!important}
+.endBtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.big.alt{background:var(--card);color:var(--ink)}
+.menu.wide{width:min(940px,100%);padding-bottom:0}
+.menu.wide .rules,.menu.wide .keys{display:none}
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start;text-align:left}
+.fcol{border:3px solid var(--edge);border-radius:16px;overflow:hidden;background:light-dark(#fff,#1b1d25)}
+.crow{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;cursor:pointer}
+.crow input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--tc);cursor:pointer}
+.crow span{flex:1;line-height:1.25}
+.crow small{color:var(--soft);font-weight:700;white-space:nowrap;font-size:13px}
+.crow:hover{background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05))}
+.fhead{background:var(--tc);color:#fff;font:800 22px "Baloo 2",sans-serif}
+.fhead:hover{background:var(--tc)}
+.fhead small{color:#fff;opacity:.92}
+.fhead input{accent-color:#1d2433}
+.sgrp{border-top:2px solid light-dark(#ece4cf,#2d303b)}
+.shead{font-weight:800;background:light-dark(#faf4e4,#23262f)}
+.trow{padding-left:44px;font-size:15px}
+.mixbar{position:sticky;bottom:0;margin:12px -22px 0;padding:10px 16px;background:var(--card);border-top:3px solid var(--edge);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mixbar span{flex:1;font-weight:800;text-align:left;min-width:150px}
+.mixbar button:not(.big){min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-weight:800}
+.mixbar .big{margin-top:0;min-height:48px;font-size:19px}
+.mixbar .big:disabled{opacity:.45;cursor:default}
+.linkbtn{margin-top:10px;border:0;background:none;color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+</style>
+      <div class="ov" id="ovTitle">
+        <div class="panel menu">
+          <h2>Science Surfers</h2>
+          <nav class="crumbs" id="crumbs" aria-label="Auswahl"></nav>
+          <p class="mq" id="mq">Wähle dein Fach</p>
+          <div class="tiles" id="tiles"></div>
+          <div class="mix" id="mix" hidden></div>
+          <div class="mixbar" id="mixbar" hidden>
+            <span id="mixCount">0 Fragen ausgewählt</span>
+            <button type="button" id="mixAll">Alle</button>
+            <button type="button" id="mixNone">Keine</button>
+            <button class="big" id="mixGo" type="button">Los geht's</button>
+          </div>
+          <button class="linkbtn" id="toMix" type="button">Oder: eigenen Fragenkatalog zusammenstellen ›</button>
+          <p class="rules">Wische nach links oder rechts, um Zügen auszuweichen. Tippe auf den Professor, um über gelb-schwarze Hürden zu springen. An jeder Station antwortest du, bevor der Zeitbalken leer ist.</p>
+          <p class="keys">Spur: Wischen, ← → oder Tippen auf den Rand · Springen: Klick auf den Professor, Wischen nach oben, ↑ oder Leertaste · Antworten: 1–4 oder A–D · P = Pause</p>
+          <p><span class="tag" id="qcount">–</span></p>
+        </div>
+      </div>
+      <div class="ov" id="ovEnd" hidden>
+        <div class="panel">
+          <h2 id="endTitle">Ziel erreicht!</h2>
+          <div class="stats"><div><b id="eScore">0</b>Punkte</div><div><b id="eRight">0</b>richtig</div><div><b id="eDist">0 m</b>Strecke</div></div>
+          <p id="missHead"><strong>Das solltest du dir nochmal ansehen:</strong></p>
+          <ul class="miss" id="missList"></ul>
+          <div class="endBtns"><button class="big" id="again" type="button">Nochmal laufen</button><button class="big alt" id="toMenu" type="button">Anderes Thema</button></div>
+        </div>
+      </div>
+      <div class="ov" id="ovPause" hidden><div class="panel"><h2>Pause</h2><p>Der Professor verschnauft.</p><button class="big" id="resume" type="button">Weiter</button></div></div>
+    </div>
+    <div class="ctrl">
+      <button id="bPause" type="button">Pause</button>
+      <button id="bSound" type="button">Ton: an</button>
+      <span class="sp"></span>
+      <button id="bData" type="button">Fragen verwalten</button>
+    </div>
+  </section>
+
+<style>
+.help{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.help h2{font-size:28px;margin:0 0 8px}
+.help code{background:light-dark(rgba(255,255,255,.55),#22252f);padding:2px 6px;border-radius:6px;font-size:14px}
+.help pre{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.help ol{padding-left:20px;margin:6px 0}
+</style>
+  <section class="help">
+    <div>
+      <h2>So kommen deine Fragen hinein</h2>
+      <p>Eine Frage pro Zeile, Felder mit Semikolon getrennt – genau so, wie Excel eine CSV-Datei speichert. Die ersten drei Spalten bauen das Menü: <strong>Fach, Jahrgangsstufe, Thema</strong>. Die <strong>richtige Antwort steht immer direkt nach der Frage</strong>; im Spiel werden die Antworten gemischt.</p>
+      <pre>Fach;Jahrgangsstufe;Thema;Frage;richtige Antwort;falsch 1;falsch 2;falsch 3;Erklärung
+Physik;Klasse 6;Temperatur und Wärme;Wie nennt man den Übergang von fest zu flüssig?;Schmelzen;Erstarren;Verdampfen;Kondensieren;</pre>
+      <p>Fach, Stufe und Thema müssen bei zusammengehörigen Fragen gleich geschrieben sein – jede neue Schreibweise wird ein eigener Menüpunkt. Zwei bis vier Antworten, leere Felder erlaubt (<code>;;</code>), Erklärung optional. Zeilen mit <code>#</code> werden ignoriert.</p>
+    </div>
+    <div>
+      <h2>Drei Wege</h2>
+      <ol>
+        <li><strong>Fragen verwalten</strong> öffnen, Zeilen einfügen, übernehmen – bleibt in diesem Browser gespeichert.</li>
+        <li>Eine <code>.csv</code>-Datei aus Excel laden (Tabelle mit 9 Spalten wie oben, gespeichert als „CSV UTF-8“ oder „CSV (Trennzeichen-getrennt)“).</li>
+        <li>Fest einbauen: Fragenliste an Claude geben – sie wandert dann direkt in die Seite, für alle Geräte.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;background:rgba(20,24,34,.6)}
+.modal .panel{width:min(760px,100%);text-align:left}
+.modal h2{font-size:32px}
+.modal textarea{width:100%;min-height:260px;margin:8px 0;padding:10px;border:2px solid var(--edge);border-radius:12px;background:light-dark(#fff,#181a21);color:var(--ink);font:14px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button,.row label{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-weight:800;display:inline-flex;align-items:center;cursor:pointer}
+.row .pri{background:#ff5a36;color:#fff}
+.row input{display:none}
+#dStatus{font-weight:700;min-height:1.5em;margin:8px 0 0}
+</style>
+<div class="ov modal" id="ovData" hidden>
+  <div class="panel" role="dialog" aria-labelledby="dTitle">
+    <h2 id="dTitle">Fragen verwalten</h2>
+    <p>Format pro Zeile: <code>Fach;Jahrgangsstufe;Thema;Frage;richtige Antwort;falsch;falsch;falsch;Erklärung</code></p>
+    <textarea id="dText" spellcheck="false" aria-label="Fragenliste"></textarea>
+    <div class="row">
+      <button class="pri" id="dApply" type="button">Übernehmen</button>
+      <label>CSV-Datei laden<input type="file" id="dFile" accept=".csv,.txt,text/csv,text/plain"></label>
+      <button id="dCopy" type="button">Kopieren</button>
+      <button id="dReset" type="button">Beispielfragen</button>
+      <span class="sp" style="flex:1"></span>
+      <button id="dClose" type="button">Schließen</button>
+    </div>
+    <p id="dStatus"></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     FRAGEN-DATENBANK
+     Eine Frage pro Zeile:
+     Fach;Jahrgangsstufe;Thema;Frage;richtige Antwort;falsch;falsch;falsch;Erklärung
+     Fach, Stufe und Thema bauen automatisch das Menü.
+     Hier einfach die Beispielzeilen durch eigene Fragen ersetzen.
+     ============================================================ -->
+<script type="text/plain" id="fragen">
+# Beispielfragen (Platzhalter) – durch eigene Fragen ersetzen
+Physik;Klasse 6;Temperatur und Wärme;Mit welchem Gerät misst man die Temperatur?;Thermometer;Barometer;Kraftmesser;Tachometer;
+Physik;Klasse 6;Temperatur und Wärme;Was passiert mit den meisten Stoffen, wenn man sie erwärmt?;Sie dehnen sich aus.;Sie ziehen sich zusammen.;Sie werden schwerer.;Es passiert nichts.;Die Teilchen bewegen sich schneller und brauchen mehr Platz.
+Physik;Klasse 6;Temperatur und Wärme;Bei welcher Temperatur siedet Wasser bei normalem Luftdruck?;100 °C;0 °C;50 °C;37 °C;Bei 0 °C schmilzt Eis.
+Physik;Klasse 6;Temperatur und Wärme;Wie nennt man den Übergang von fest zu flüssig?;Schmelzen;Erstarren;Verdampfen;Kondensieren;
+Physik;Klasse 6;Temperatur und Wärme;Wie gelangt die Wärme der Sonne zur Erde?;durch Wärmestrahlung;durch Wärmeleitung;durch Wärmeströmung;gar nicht;Im fast leeren Weltraum kann Wärme weder geleitet werden noch strömen.
+Physik;Klasse 6;Temperatur und Wärme;Warum haben Topfgriffe oft einen Kunststoffüberzug?;Kunststoff leitet Wärme schlecht.;Kunststoff leitet Wärme gut.;Kunststoff macht den Topf schwerer.;Kunststoff kann nicht schmelzen.;Schlechte Wärmeleiter schützen vor Verbrennungen.
+Physik;Klasse 6;Temperatur und Wärme;Bei welcher Temperatur hat Wasser seine größte Dichte?;4 °C;0 °C;100 °C;−4 °C;Anomalie des Wassers – deshalb frieren Seen von oben zu.
+Physik;Klasse 6;Elektrischer Strom und Magnetismus;Welcher Stoff ist ein guter elektrischer Leiter?;Kupfer;Gummi;Glas;Holz;Metalle leiten den elektrischen Strom.
+Physik;Klasse 6;Elektrischer Strom und Magnetismus;Was braucht ein einfacher Stromkreis mindestens?;Quelle, Leitungen und Verbraucher;nur eine Batterie;nur einen Schalter;Quelle und Schalter;Der Stromkreis muss geschlossen sein.
+Physik;Klasse 6;Elektrischer Strom und Magnetismus;Welche Pole zweier Magnete ziehen sich an?;Nordpol und Südpol;Nordpol und Nordpol;Südpol und Südpol;keine;Ungleichnamige Pole ziehen sich an.
+Physik;Klasse 6;Elektrischer Strom und Magnetismus;Welches Metall wird von einem Magneten angezogen?;Eisen;Kupfer;Aluminium;Gold;Auch Nickel und Cobalt sind ferromagnetisch.
+Physik;Klasse 7;Optische Instrumente;Licht trifft unter 30° auf einen ebenen Spiegel. Wie groß ist der Reflexionswinkel?;30°;60°;90°;15°;Reflexionsgesetz: Einfallswinkel = Reflexionswinkel.
+Physik;Klasse 7;Optische Instrumente;Wie nennt man die Richtungsänderung von Licht beim Übergang von Luft in Wasser?;Brechung;Reflexion;Streuung;Absorption;
+Physik;Klasse 7;Optische Instrumente;Welche Linse bündelt paralleles Licht in einem Brennpunkt?;Sammellinse (konvex);Zerstreuungslinse (konkav);Fensterglas;ebener Spiegel;
+Physik;Klasse 7;Optische Instrumente;Wie ist das Bild in einer Lochkamera?;umgekehrt;aufrecht;nur ein heller Fleck;unsichtbar;Die Lichtbündel kreuzen sich im Loch.
+Physik;Klasse 7;Bewegung, Kraft und Energie;Welche Einheit hat die Kraft?;Newton (N);Joule (J);Watt (W);Pascal (Pa);1 N = 1 kg·m/s².
+Physik;Klasse 7;Bewegung, Kraft und Energie;Ein Auto fährt 100 km in 2 h. Wie groß ist seine Durchschnittsgeschwindigkeit?;50 km/h;200 km/h;100 km/h;2 km/h;v = s / t = 100 km : 2 h.
+Physik;Klasse 7;Bewegung, Kraft und Energie;Wie groß ist der Ortsfaktor g auf der Erde ungefähr?;9,81 N/kg;1,62 N/kg;98,1 N/kg;3,00 N/kg;1,62 N/kg gilt auf dem Mond.
+Physik;Klasse 7;Bewegung, Kraft und Energie;Welche Energieform besitzt ein fahrendes Fahrrad vor allem?;Bewegungsenergie;Lageenergie;Spannenergie;Kernenergie;
+Chemie;Klasse 7;Stoffe und ihre Eigenschaften;Welche Eigenschaft eignet sich, um Stoffe zu unterscheiden?;Schmelztemperatur;Masse;Volumen;Form;Masse und Volumen hängen von der Portion ab, nicht vom Stoff.
+Chemie;Klasse 7;Stoffe und ihre Eigenschaften;Wie nennt man ein klares Gemisch aus Salz und Wasser?;Lösung;Suspension;Emulsion;Legierung;
+Chemie;Klasse 7;Stoffe und ihre Eigenschaften;Mit welchem Verfahren trennt man Sand von Wasser?;Filtrieren;Destillieren;Eindampfen;Chromatografie;
+Chemie;Klasse 7;Stoffe und ihre Eigenschaften;Was sagt das Teilchenmodell aus?;Stoffe bestehen aus kleinsten Teilchen.;Stoffe sind durch und durch lückenlos.;Teilchen sind immer in Ruhe.;Teilchen haben die Farbe des Stoffes.;
+Chemie;Klasse 7;Chemische Reaktion;Woran erkennt man eine chemische Reaktion?;Es entstehen neue Stoffe.;Der Stoff wird zerkleinert.;Der Stoff schmilzt.;Der Stoff löst sich.;
+Chemie;Klasse 7;Chemische Reaktion;Was tritt bei jeder chemischen Reaktion auf?;ein Energieumsatz;eine Flamme;Wasser;ein Gas;Reaktionen sind exotherm oder endotherm.
+Chemie;Klasse 7;Chemische Reaktion;Was braucht eine Verbrennung?;Brennstoff, Sauerstoff und Zündtemperatur;nur Brennstoff;nur Sauerstoff;Wasser und Wärme;Verbrennungsdreieck.
+</script>
+
+<script>
+{
+/* ---------- EINSTELLUNGEN ---------- */
+const CFG = {
+  zeit: 15,          // Sekunden pro Frage
+  leben: 3,          // Stolperer bis Rundenende
+  laufzeit: 7,       // Sekunden Laufen (mit Zügen) zwischen zwei Fragen
+  erklaerung: 3.2,   // Sekunden Anzeige nach falscher Antwort
+  tempo: 8,          // Grundtempo (= 1,0×)
+  startFaktor: 1.2,  // Tempo beim Start (1,2×)
+  maxFaktor: 3,      // Höchsttempo (3,0×)
+  zuwachs: .015,     // Tempozuwachs pro Sekunde …
+  beschleunigung: .00015, // … der selbst immer größer wird
+  zugAbstand: 1.0,   // Sekunden zwischen neuen Zügen (kleiner = schwerer)
+  doppelZug: .65,    // Wahrscheinlichkeit, dass zwei Gleise gleichzeitig blockiert sind
+  gegenverkehr: .45, // Anteil entgegenkommender Züge (0 bis 1)
+  huerden: .25,      // Anteil Hürden statt Zügen (0 bis 1) – überspringen!
+  huerdeImSpalt: .3  // Hürde auf dem einzigen freien Gleis (Ausweichen + Springen)
+};
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const stageRO = new ResizeObserver(() => {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = stage.clientWidth; H = stage.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+});
+stageRO.observe(stage);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Fragen ---------- */
+const KEY = 'physikrun.fragen.v2', SELKEY = 'physikrun.auswahl.v1';
+const builtIn = $('fragen').textContent.trim();
+let skipped = 0;
+function parse(text) {
+  const out = []; skipped = 0;
+  for (let line of String(text).split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || line.startsWith('#')) continue;
+    const sep = line.includes('\t') ? '\t' : ';';
+    const c = line.split(sep).map(s => s.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"'));
+    if (/^fach$/i.test(c[0])) continue;
+    const a = c.slice(4, 8).filter(Boolean);
+    if (!c[0] || !c[1] || !c[2] || !c[3] || a.length < 2) { skipped++; continue; }
+    out.push({ f: c[0], s: c[1], t: c[2], q: c[3], a, e: c[8] || '' });
+  }
+  return out;
+}
+const store = {
+  get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+  set(v) { try { v === null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, v); return true; } catch (e) { return false; } }
+};
+let Q = [];
+function loadQ() {
+  const own = store.get(), p = own ? parse(own) : [];
+  Q = p.length ? p : parse(builtIn);
+  $('qcount').textContent = `${Q.length} ${p.length ? 'eigene Fragen' : 'Beispielfragen'} geladen`;
+}
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+
+/* ---------- Ton ---------- */
+let AC = null, sound = true;
+function beep(f, dur, type = 'sine', vol = .14, to = 0, delay = 0) {
+  if (!sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime + delay, o = AC.createOscillator(), v = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    v.gain.setValueAtTime(vol, t0); v.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+    o.connect(v).connect(AC.destination); o.start(t0); o.stop(t0 + dur);
+  } catch (e) {}
+}
+
+/* ---------- Welt / Perspektive ---------- */
+const F = 2.2;
+const sc = z => F / (F + Math.max(z, -F * .9));
+const HY = () => H * .4;
+const yOf = z => HY() + (H * 1.08 - HY()) * sc(z);
+const K = () => Math.min(W * .36, H * .5);
+const xOf = (z, X) => W / 2 + X * sc(z) * K();
+const PZ = F / ((.9 - .4) / (1.08 - .4)) - F;
+function quad(z0, z1, X0, X1, col) {
+  g.beginPath();
+  g.moveTo(xOf(z0, X0), yOf(z0)); g.lineTo(xOf(z0, X1), yOf(z0));
+  g.lineTo(xOf(z1, X1), yOf(z1)); g.lineTo(xOf(z1, X0), yOf(z1));
+  g.closePath(); g.fillStyle = col; g.fill();
+}
+const FORMELN = ['E = mc²', 'F = m·a', 'v = s / t', 'U = R·I', 'c = λ·f', 'p = m·v', 'E = h·f', 'W = F·s', 'P = U·I', 'ρ = m / V'];
+const HOUSE = [['#ef8a62', '#c96a46'], ['#f4c95d', '#d0a53c'], ['#7fb3d5', '#5b8fb2'], ['#e7a3b5', '#c47f92'], ['#9ccf98', '#77ab73'], ['#c3a6d8', '#9e82b4']];
+const SKY = Array.from({ length: 26 }, (_, i) => ({ x: i / 25, w: .03 + ((i * 37) % 7) * .006, h: .05 + ((i * 53) % 9) * .012 }));
+const hash = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
+
+/* ---------- Spielzustand ---------- */
+const S = { state: 'title', d: 0, speed: 0, p: 0, t: 0, time: 0, score: 0, lives: CFG.leben, streak: 0, right: 0, qi: 0, order: [], cur: null, timeLeft: 0, face: 'back', flipT: -1, flipTo: 'back', mood: 'think', obZ: null, fallT: -1, shake: 0, flash: 0, pops: [], wrong: [], pendingTrip: false, fbDur: 1, paused: false, lastTick: 99, L: 0, px: 0, trains: [], spawnT: 1, inv: 0, jy: 0, jv: 0, runT: 0 };
+const tempoNow = () => CFG.tempo * Math.min(CFG.maxFaktor, CFG.startFaktor + CFG.zuwachs * S.runT + CFG.beschleunigung * S.runT * S.runT);
+const TRAINS = [['#e8483a', '#b8352a', '#f47f73'], ['#2f7fe8', '#2462b5', '#6ea8f2'], ['#16975a', '#107546', '#4cbf86'], ['#8452e8', '#6339bb', '#a682f0']];
+const FALL = 1.45;
+
+/* ---------- Figur ---------- */
+const INK = '#1d2433', COAT = '#fbfbf7', COATSH = '#c3c9d2', PANTS = '#3b4150', SHOE = '#6a4327', SKIN = '#f1c6a3', HAIR = '#f6f6f3', HAIRSH = '#9aa0a8', SWEATER = '#8d6e57';
+function limb(pts, w, col) {
+  g.beginPath(); g.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.strokeStyle = INK; g.lineWidth = w + 3.5; g.stroke();
+  g.strokeStyle = col; g.lineWidth = w; g.stroke();
+}
+function blob(x, y, rx, ry, col, lw = 2) {
+  g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  g.fillStyle = col; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
+}
+const JIT = [.1, -.05, .18, 0, .22, -.1, .05, .14, -.08, .2, .02, .12, -.04, .17, .08, -.06, .1, .15, -.02, .2];
+function hair(cx, cy, r, a0, a1, n, wind, full) {
+  g.beginPath();
+  if (!full) g.moveTo(cx, cy);
+  let cpx = 0, cpy = 0;
+  for (let j = 0; j <= n * 2; j++) {
+    const a = a0 + (a1 - a0) * j / (n * 2), out = j % 2 === 1;
+    const rr = out ? r * (1.45 + JIT[j % 20] + Math.sin(S.time * 10 + j) * wind) : r;
+    const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+    if (j === 0) { full ? g.moveTo(px, py) : g.lineTo(px, py); }
+    else if (out) { cpx = px; cpy = py; }
+    else g.quadraticCurveTo(cpx, cpy, px, py);
+  }
+  g.closePath(); g.fillStyle = HAIR; g.fill(); g.lineWidth = 1.8; g.strokeStyle = HAIRSH; g.stroke();
+}
+function coat(bob, sw) {
+  g.beginPath(); g.moveTo(-15, -78 + bob); g.lineTo(15, -78 + bob);
+  g.quadraticCurveTo(18, -60 + bob, 19 + sw, -34 + bob); g.lineTo(-19 + sw, -34 + bob);
+  g.quadraticCurveTo(-18, -60 + bob, -15, -78 + bob); g.closePath();
+  g.fillStyle = COAT; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+}
+function backView(p, wind) {
+  const bob = -Math.abs(Math.sin(p)) * 3;
+  for (const s of [-1, 1]) {
+    const lift = Math.max(0, Math.sin(p + (s > 0 ? 0 : Math.PI))) * 15;
+    const hy = -42 + bob, fy = -lift;
+    limb([s * 6, hy, s * 8, (hy + fy) / 2 - lift * .15, s * 7, fy - 3], 10, PANTS);
+    blob(s * 7, fy - 1, 6.5, lift > 3 ? 5 : 3.8, lift > 3 ? '#3a2516' : SHOE);
+  }
+  const sw = Math.sin(p) * 2.2;
+  coat(bob, sw);
+  g.beginPath(); g.moveTo(-8, -56 + bob); g.lineTo(8, -56 + bob); g.moveTo(sw * .4, -50 + bob); g.lineTo(sw, -34 + bob);
+  g.strokeStyle = COATSH; g.lineWidth = 2; g.stroke();
+  for (const s of [-1, 1]) {
+    const a = Math.sin(p + (s > 0 ? Math.PI : 0));
+    const hx = s * (18 - a * 4), hy = -49 + bob - a * 10;
+    limb([s * 15, -74 + bob, s * 21, -61 + bob - a * 4, hx, hy], 8.5, COAT);
+    blob(hx, hy, 4, 4, SKIN);
+  }
+  blob(0, -82 + bob, 5, 4, SKIN);
+  blob(0, -90 + bob, 11, 11.5, SKIN);
+  hair(0, -93 + bob, 12.5, 0, Math.PI * 2, 9, wind, true);
+}
+function frontView(mood) {
+  limb([-6, -42, -7, -3], 10, PANTS); limb([6, -42, 7, -3], 10, PANTS);
+  blob(-9, -2, 7, 4, SHOE); blob(9, -2, 7, 4, SHOE);
+  coat(0, 0);
+  g.beginPath(); g.moveTo(-7, -77); g.lineTo(7, -77); g.lineTo(5, -36); g.lineTo(-5, -36); g.closePath();
+  g.fillStyle = SWEATER; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.moveTo(-7, -77); g.lineTo(-3, -63); g.moveTo(7, -77); g.lineTo(3, -63);
+  g.strokeRect(-15, -54, 7, 7); g.stroke();
+  g.fillStyle = '#2f7fe8'; g.fillRect(-13, -58, 1.8, 6);
+  if (mood === 'happy') { limb([-15, -74, -24, -86, -22, -100], 8.5, COAT); blob(-22, -101, 4, 4, SKIN); }
+  else { limb([-15, -74, -20, -60, -19, -47], 8.5, COAT); blob(-19, -46, 4, 4, SKIN); }
+  blob(0, -81, 5, 4, SKIN);
+  hair(0, -93, 12, Math.PI * .8, Math.PI * 2.2, 8, .03, false);
+  blob(-10.5, -89, 2.6, 3.6, SKIN); blob(10.5, -89, 2.6, 3.6, SKIN);
+  blob(0, -89, 10.5, 11.5, SKIN);
+  const up = mood === 'sad' ? -2.5 : mood === 'happy' ? -1 : 0;
+  limb([-8, -95, -2.5, -96.5 + up], 2.4, HAIR); limb([8, -95, 2.5, -96.5 + up], 2.4, HAIR);
+  g.fillStyle = INK; g.strokeStyle = INK; g.lineWidth = 1.6;
+  if (mood === 'happy') { g.beginPath(); g.arc(-4.5, -90, 2, Math.PI, 0); g.moveTo(6.5, -90); g.arc(4.5, -90, 2, 0, Math.PI, true); g.stroke(); }
+  else if (S.time % 3.3 < .13) { g.beginPath(); g.moveTo(-6, -91); g.lineTo(-3, -91); g.moveTo(3, -91); g.lineTo(6, -91); g.stroke(); }
+  else { g.beginPath(); g.arc(-4.5, -91, 1.6, 0, 7); g.arc(4.5, -91, 1.6, 0, 7); g.fill(); }
+  g.beginPath(); g.moveTo(0, -91); g.quadraticCurveTo(2.6, -86.5, 0, -85.6); g.lineWidth = 1.4; g.stroke();
+  g.beginPath(); g.moveTo(-1, -85.2); g.quadraticCurveTo(-6, -86, -8.6, -80.4); g.quadraticCurveTo(-4, -82.6, 0, -82);
+  g.quadraticCurveTo(4, -82.6, 8.6, -80.4); g.quadraticCurveTo(6, -86, 1, -85.2); g.closePath();
+  g.fillStyle = HAIR; g.fill(); g.strokeStyle = HAIRSH; g.lineWidth = 1.4; g.stroke();
+  if (mood === 'think') { limb([15, -74, 23, -62, 5, -75], 8.5, COAT); blob(4, -75, 4, 4, SKIN); }
+  else if (mood === 'happy') { limb([15, -74, 24, -86, 22, -100], 8.5, COAT); blob(22, -101, 4, 4, SKIN); }
+  else { limb([15, -74, 20, -60, 19, -47], 8.5, COAT); blob(19, -46, 4, 4, SKIN); }
+}
+function bubble(x, y, r, txt, col) {
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.arc(x - r * .7, y + r * 1.05, r * .2, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = col; g.font = `800 ${r * 1.4}px "Baloo 2",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(txt, x, y + r * .1);
+}
+function star(x, y, r) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath(); g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+}
+
+/* ---------- Zeichnen ---------- */
+function drawWorld() {
+  const hy = HY(), k = K();
+  let gr = g.createLinearGradient(0, 0, 0, hy);
+  gr.addColorStop(0, '#4fc0e6'); gr.addColorStop(1, '#cdf1ee');
+  g.fillStyle = gr; g.fillRect(0, 0, W, hy + 2);
+  g.beginPath(); g.arc(W * .82, hy * .32, H * .055, 0, 7); g.fillStyle = '#fff4b5'; g.fill();
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  for (let i = 0; i < 4; i++) {
+    const span = W + 240, x = ((i * span * .29 - S.d * 3) % span + span) % span - 120, y = hy * (.18 + (i % 3) * .17), r = H * .03;
+    g.beginPath(); g.ellipse(x, y, r * 2.2, r, 0, 0, 7); g.ellipse(x + r, y - r * .6, r * 1.3, r, 0, 0, 7); g.fill();
+  }
+  g.fillStyle = '#9dcfd0';
+  for (const b of SKY) g.fillRect(b.x * W - b.w * W / 2, hy - b.h * H, b.w * W, b.h * H + 1);
+  gr = g.createLinearGradient(0, hy, 0, H);
+  gr.addColorStop(0, '#a9d977'); gr.addColorStop(1, '#58a943');
+  g.fillStyle = gr; g.fillRect(0, hy, W, H - hy);
+  quad(-1, 70, -1.75, 1.75, '#a69887');
+  for (let i = 46; i >= 0; i--) {
+    const z = i - (S.d % 1);
+    if (z < -1) continue;
+    g.globalAlpha = Math.max(0, 1 - z / 46);
+    quad(z, z + .2, -1.62, 1.62, '#7b5236');
+  }
+  g.globalAlpha = 1;
+  for (const lane of [-1, 0, 1]) for (const r of [-.36, .36]) quad(-1, 70, lane + r - .035, lane + r + .035, '#d6dae0');
+  const items = [];
+  const k0 = Math.floor(S.d / 3.5) - 1;
+  for (let i = k0; i < k0 + 15; i++) {
+    for (const s of [-1, 1]) items.push({ type: 'house', z: i * 3.5 - S.d, s, i });
+    if (i % 2 === 0) items.push({ type: 'board', z: i * 3.5 + 1.7 - S.d, s: (i / 2) % 2 ? 1 : -1, i });
+  }
+  if (S.obZ !== null) items.push({ type: 'ob', z: S.obZ });
+  for (const tr of S.trains) items.push({ type: 'train', z: tr.z, len: tr.len, tr });
+  items.push({ type: 'player', z: PZ });
+  items.sort((a, b) => b.z - a.z);
+  for (const it of items) {
+    if (it.z + (it.len || 0) < -1.5 || it.z > 52) continue;
+    g.globalAlpha = Math.min(1, Math.max(0, (52 - it.z) / 12));
+    if (it.type === 'house') drawHouse(it, k);
+    else if (it.type === 'board') drawBoard(it, k);
+    else if (it.type === 'train') it.tr.kind === 'hurdle' ? drawHurdle(it.tr) : drawTrain(it.tr);
+    else if (it.type === 'player') { g.globalAlpha = 1; drawPlayer(); }
+    else drawObstacle(it.z, k);
+  }
+  g.globalAlpha = 1;
+}
+function drawHouse({ z, s, i }, k) {
+  const z1 = z + 3, X0 = s * 2.3, X1 = s * 4.6;
+  const hgt = 1.3 + hash(i, s) * 2.2, [c1, c2] = HOUSE[Math.floor(hash(s, i) * HOUSE.length)];
+  g.beginPath();
+  g.moveTo(xOf(z, X0), yOf(z)); g.lineTo(xOf(z1, X0), yOf(z1));
+  g.lineTo(xOf(z1, X0), yOf(z1) - hgt * sc(z1) * k); g.lineTo(xOf(z, X0), yOf(z) - hgt * sc(z) * k);
+  g.closePath(); g.fillStyle = c2; g.fill();
+  const s0 = sc(z) * k, xa = xOf(z, X0), xb = xOf(z, X1), yb = yOf(z), yt = yb - hgt * s0;
+  g.fillStyle = c1; g.fillRect(Math.min(xa, xb), yt, Math.abs(xb - xa), yb - yt);
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  const ww = .32 * s0, wh = .38 * s0;
+  for (let r = 0; r < Math.floor(hgt / .7); r++) for (let c = 0; c < 3; c++) {
+    const wx = xOf(z, s * (2.6 + c * .7)) - ww / 2, wy = yt + (.3 + r * .7) * s0;
+    if (wy + wh < yb - .1 * s0) g.fillRect(wx, wy, ww, wh);
+  }
+}
+function drawBoard({ z, s, i }, k) {
+  const s0 = sc(z) * k, xc = xOf(z, s * 1.95), yb = yOf(z);
+  g.fillStyle = '#6b4a30'; g.fillRect(xc - .04 * s0, yb - .95 * s0, .08 * s0, .95 * s0);
+  const bw = .78 * s0, bh = .5 * s0, by = yb - 1.45 * s0;
+  g.fillStyle = '#8a5a34'; g.fillRect(xc - bw / 2 - .04 * s0, by - .04 * s0, bw + .08 * s0, bh + .08 * s0);
+  g.fillStyle = '#2f4a3a'; g.fillRect(xc - bw / 2, by, bw, bh);
+  if (s0 > 18) {
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.font = `700 ${.17 * s0}px "Baloo 2",sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(FORMELN[Math.abs(i) % FORMELN.length], xc, by + bh / 2 + .02 * s0);
+  }
+}
+const P = (z, X, h) => [xOf(z, X), yOf(z) - h * sc(z) * K()];
+function poly(pts, col, lw = 1.5) {
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.closePath(); g.fillStyle = col; g.fill();
+  if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); }
+}
+function drawTrain(tr) {
+  const z0 = Math.max(tr.z, -.8), z1 = tr.z + tr.len, X0 = tr.lane - .42, X1 = tr.lane + .42, h = 1.15, [c1, c2, c3] = tr.col;
+  if (z1 <= z0) return;
+  if (tr.lane !== 0) {
+    const X = tr.lane < 0 ? X1 : X0;
+    poly([P(z0, X, 0), P(z1, X, 0), P(z1, X, h), P(z0, X, h)], c2);
+    poly([P(z0, X, .42), P(z1, X, .42), P(z1, X, .52), P(z0, X, .52)], '#ffd23f', 0);
+    for (let w = tr.z + .5; w < z1 - .6; w += .9) if (w > z0) poly([P(w, X, .64), P(w + .55, X, .64), P(w + .55, X, .95), P(w, X, .95)], '#24324a', 0);
+    poly([P(z0, X, 0), P(z1, X, 0), P(z1, X, .1), P(z0, X, .1)], '#2a2f3a', 0);
+  }
+  poly([P(z0, X0, h), P(z0, X1, h), P(z1, X1, h), P(z1, X0, h)], c3);
+  if (tr.z < -.8) return;
+  poly([P(z0, X0, 0), P(z0, X1, 0), P(z0, X1, h), P(z0, X0, h)], c1);
+  poly([P(z0, X0 + .1, .6), P(z0, X1 - .1, .6), P(z0, X1 - .12, 1), P(z0, X0 + .12, 1)], '#24324a', 1);
+  poly([P(z0, X0, .4), P(z0, X1, .4), P(z0, X1, .5), P(z0, X0, .5)], '#ffd23f', 0);
+  poly([P(z0, X0, 0), P(z0, X1, 0), P(z0, X1, .1), P(z0, X0, .1)], '#2a2f3a', 0);
+  const s0 = sc(z0) * K();
+  for (const X of [X0 + .15, X1 - .15]) {
+    const [hx, hy] = P(z0, X, .24);
+    g.beginPath(); g.arc(hx, hy, .065 * s0, 0, 7); g.fillStyle = tr.v ? '#fff6a8' : '#dfe3ea'; g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke();
+    if (tr.v) { g.beginPath(); g.arc(hx, hy, .15 * s0, 0, 7); g.fillStyle = 'rgba(255,246,168,.35)'; g.fill(); }
+  }
+}
+function drawHurdle(tr) {
+  const z = Math.max(tr.z, -.8), X0 = tr.lane - .4, X1 = tr.lane + .4;
+  for (const X of [X0 + .04, X1 - .04]) poly([P(z, X - .03, 0), P(z, X + .03, 0), P(z, X + .03, .45), P(z, X - .03, .45)], '#4a4f5c', 1);
+  const seg = (X1 - X0) / 6;
+  for (let j = 0; j < 6; j++) poly([P(z, X0 + j * seg, .28), P(z, X0 + (j + 1) * seg, .28), P(z, X0 + (j + 1) * seg, .45), P(z, X0 + j * seg, .45)], j % 2 ? '#1d2433' : '#ffd23f', 0);
+  poly([P(z, X0, .28), P(z, X1, .28), P(z, X1, .45), P(z, X0, .45)], 'rgba(0,0,0,0)', 1.5);
+}
+function drawObstacle(z, k) {
+  if (S.fallT > .95) g.globalAlpha = Math.max(0, 1 - (S.fallT - .95) / .45);
+  const s0 = sc(z) * k, yb = yOf(z);
+  for (const X of [-1.4, 0, 1.4]) { g.fillStyle = '#4a4f5c'; g.fillRect(xOf(z, X) - .03 * s0, yb - .5 * s0, .06 * s0, .5 * s0); }
+  const x0 = xOf(z, -1.55), x1 = xOf(z, 1.55), py = yb - .5 * s0, ph = .17 * s0, seg = (x1 - x0) / 11;
+  for (let j = 0; j < 11; j++) { g.fillStyle = j % 2 ? '#fff' : '#e8382c'; g.fillRect(x0 + j * seg, py, seg + .5, ph); }
+  g.lineWidth = 2; g.strokeStyle = INK; g.strokeRect(x0, py, x1 - x0, ph);
+}
+function drawPlayer() {
+  const x = xOf(PZ, S.px), yg = yOf(PZ), h = H * .27, u = h / 100, y = yg - S.jy * sc(PZ) * K();
+  const sh = 1 - Math.min(.6, S.jy * .6);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x, yg, h * .17 * sh, h * .035 * sh, 0, 0, 7); g.fill();
+  let rot = (S.L - S.px) * .3, sx = 1;
+  if (S.inv > 0 && (S.time * 12 | 0) % 2) g.globalAlpha = .4;
+  if (S.flipT >= 0) sx = Math.max(.08, Math.abs(Math.cos(Math.PI * S.flipT / .28)));
+  if (S.fallT >= 0) {
+    const t = S.fallT;
+    const a = t < .3 ? Math.sin(t / .3 * Math.PI / 2) * 1.35 : t < .95 ? 1.35 - Math.sin((t - .3) * 9) * .04 : 1.35 * (1 - (t - .95) / .5);
+    rot = Math.max(0, a);
+  }
+  if (S.face !== 'back') rot = 0;
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(u * sx, u); g.lineJoin = 'round'; g.lineCap = 'round';
+  if (S.face === 'back') backView(S.fallT >= 0 ? 1.2 : S.jy > 0 ? Math.PI / 2 : S.p, S.speed > 1 ? .1 : .03);
+  else frontView(S.mood);
+  g.restore(); g.globalAlpha = 1;
+  if (S.fallT >= .25 && S.fallT < 1.1) {
+    const hx = x + Math.sin(rot) * 90 * u, hy2 = y - Math.cos(rot) * 90 * u;
+    for (let j = 0; j < 3; j++) { const a = S.time * 5 + j * 2.1; star(hx + Math.cos(a) * h * .16, hy2 - h * .1 + Math.sin(a) * h * .05, h * .045); }
+  }
+  if (S.face === 'front' && S.flipT < 0) {
+    const r = h * .1, bx = x + h * .3, byy = y - h * 1.12;
+    if (S.state === 'question') {
+      const low = S.timeLeft < CFG.zeit * .3, pulse = 1 + Math.sin(S.time * (low ? 14 : 5)) * .06;
+      bubble(bx, byy, r * pulse, low ? '!' : '?', low ? '#e8382c' : '#2f7fe8');
+    } else if (S.state === 'feedback') bubble(bx, byy, r, S.mood === 'happy' ? '✓' : '✗', S.mood === 'happy' ? '#14a44d' : '#e8382c');
+  }
+  for (const pp of S.pops) {
+    g.globalAlpha = Math.max(0, 1 - pp.t);
+    g.font = `800 ${h * .16}px "Baloo 2",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(pp.txt, x, y - h * 1.3 - pp.t * 50);
+    g.fillStyle = pp.col; g.fillText(pp.txt, x, y - h * 1.3 - pp.t * 50);
+  }
+  g.globalAlpha = 1;
+}
+function draw() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.save();
+  if (S.shake > 0 && !RM) g.translate((Math.random() - .5) * 14 * S.shake, (Math.random() - .5) * 10 * S.shake);
+  drawWorld();
+  g.restore();
+  if (S.flash > 0) { g.fillStyle = `rgba(230,40,40,${S.flash * .45})`; g.fillRect(0, 0, W, H); }
+}
+
+/* ---------- Ablauf ---------- */
+function turnTo(face) { if (S.face !== face) { S.flipT = 0; S.flipTo = face; } }
+function renderHearts() {
+  const heart = '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/>';
+  $('hearts').innerHTML = Array.from({ length: CFG.leben }, (_, i) => `<svg viewBox="0 0 24 24" class="${i < S.lives ? '' : 'lost'}">${heart}</svg>`).join('');
+}
+/* ---------- Menü: Fach → Stufe → Thema ---------- */
+const FACHFARBE = { physik: '#16975a', chemie: '#e8641c', biologie: '#2f7fe8', mathematik: '#8452e8' };
+const EXTRA = ['#c2417a', '#2b8a9e', '#a0522d', '#5b6bd6'];
+const uniq = arr => [...new Set(arr)];
+const stufeKey = s => { const m = s.match(/\d+/); if (/^ef/i.test(s)) return 11; if (/^q1/i.test(s)) return 12; if (/^q2/i.test(s)) return 13; return m ? +m[0] : 99; };
+const ALLE = '\u0000alle';
+let sel = { f: null, s: null, t: null }, mode = 'steps';
+try { const r = JSON.parse(localStorage.getItem(SELKEY) || 'null'); if (r) { sel = { f: r.f || null, s: r.s || null, t: null }; mode = r.mode === 'mix' ? 'mix' : 'steps'; } } catch (e) {}
+const saveSel = () => { try { localStorage.setItem(SELKEY, JSON.stringify({ f: sel.f, s: sel.s, mode })); } catch (e) {} };
+/* eigene Zusammenstellung */
+const MIXKEY = 'physikrun.katalog.v1', SEP = '\u0001';
+const PK = q => q.f + SEP + q.s + SEP + q.t;
+let picked = new Set();
+try { picked = new Set(JSON.parse(localStorage.getItem(MIXKEY) || '[]')); } catch (e) {}
+const saveMix = () => { try { localStorage.setItem(MIXKEY, JSON.stringify([...picked])); } catch (e) {} };
+let mixRows = [];
+function keyCounts() { const m = new Map(); for (const q of Q) m.set(PK(q), (m.get(PK(q)) || 0) + 1); return m; }
+function renderMix() {
+  const KC = keyCounts();
+  const cr = $('crumbs'); cr.textContent = '';
+  const back = document.createElement('button'); back.type = 'button'; back.textContent = '‹ Zurück zur Schnellwahl';
+  back.addEventListener('click', () => { mode = 'steps'; renderMenu(); }); cr.append(back);
+  $('mq').textContent = 'Stell deinen Fragenkatalog zusammen';
+  const box = $('mix'); box.textContent = ''; mixRows = [];
+  const fs = uniq(Q.map(q => q.f));
+  const row = (label, keys, cls) => {
+    const lab = document.createElement('label'); lab.className = 'crow ' + cls;
+    const cb = document.createElement('input'); cb.type = 'checkbox';
+    const sp = document.createElement('span'); sp.textContent = label;
+    const sm = document.createElement('small'); sm.textContent = count(keys.reduce((n, k) => n + (KC.get(k) || 0), 0));
+    cb.addEventListener('change', () => { const on = cb.checked; keys.forEach(k => on ? picked.add(k) : picked.delete(k)); saveMix(); syncMix(); });
+    lab.append(cb, sp, sm); mixRows.push({ cb, keys }); return lab;
+  };
+  for (const f of fs) {
+    const col = document.createElement('div'); col.className = 'fcol'; col.style.setProperty('--tc', fachColor(f));
+    const qf = Q.filter(q => q.f === f);
+    col.append(row(f, uniq(qf.map(PK)), 'fhead'));
+    const ss = uniq(qf.map(q => q.s)).sort((a, b) => stufeKey(a) - stufeKey(b) || a.localeCompare(b));
+    for (const s of ss) {
+      const grp = document.createElement('div'); grp.className = 'sgrp';
+      const qs = qf.filter(q => q.s === s);
+      grp.append(row(s, uniq(qs.map(PK)), 'shead'));
+      for (const t of uniq(qs.map(q => q.t))) grp.append(row(t, [f + SEP + s + SEP + t], 'trow'));
+      col.append(grp);
+    }
+    box.append(col);
+  }
+  syncMix();
+}
+function syncMix() {
+  for (const { cb, keys } of mixRows) {
+    const on = keys.filter(k => picked.has(k)).length;
+    cb.checked = on === keys.length; cb.indeterminate = on > 0 && on < keys.length;
+  }
+  const n = Q.filter(q => picked.has(PK(q))).length;
+  $('mixCount').textContent = `${count(n)} ausgewählt`;
+  $('mixGo').disabled = n === 0;
+}
+const fachColor = f => FACHFARBE[f.toLowerCase()] || EXTRA[uniq(Q.map(q => q.f)).indexOf(f) % EXTRA.length];
+function tile(label, sub, color, onClick, cls = '') {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tile ' + cls;
+  if (color) b.style.setProperty('--tc', color);
+  b.textContent = label;
+  if (sub) { const sm = document.createElement('small'); sm.textContent = sub; b.append(sm); }
+  b.addEventListener('click', onClick);
+  return b;
+}
+const count = n => `${n} ${n === 1 ? 'Frage' : 'Fragen'}`;
+function renderMenu() {
+  const wide = mode === 'mix' && Q.length > 0;
+  $('ovTitle').querySelector('.menu').classList.toggle('wide', wide);
+  $('tiles').hidden = wide; $('mix').hidden = !wide; $('mixbar').hidden = !wide; $('toMix').hidden = wide || !Q.length;
+  if (wide) { renderMix(); saveSel(); return; }
+  const fs = uniq(Q.map(q => q.f));
+  if (sel.f && !fs.includes(sel.f)) sel = { f: null, s: null, t: null };
+  if (!sel.f && fs.length === 1) sel.f = fs[0];
+  const ss = sel.f ? uniq(Q.filter(q => q.f === sel.f).map(q => q.s)).sort((a, b) => stufeKey(a) - stufeKey(b) || a.localeCompare(b)) : [];
+  if (sel.s && !ss.includes(sel.s)) sel.s = null;
+  const cr = $('crumbs'); cr.textContent = '';
+  const crumb = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.addEventListener('click', fn); cr.append(b); };
+  const sep = () => { const sp = document.createElement('span'); sp.textContent = '›'; cr.append(sp); };
+  if (sel.f) { crumb('Fach', () => { sel = { f: null, s: null, t: null }; renderMenu(); }); sep(); }
+  if (sel.s) { crumb(sel.f, () => { sel.s = null; renderMenu(); }); sep(); const b = document.createElement('b'); b.textContent = sel.s; cr.append(b); }
+  else if (sel.f) { const b = document.createElement('b'); b.textContent = sel.f; cr.append(b); }
+  const box = $('tiles'); box.textContent = '';
+  const col = sel.f ? fachColor(sel.f) : null;
+  if (!Q.length) { $('mq').textContent = 'Noch keine Fragen – bitte unter „Fragen verwalten“ eintragen.'; return; }
+  if (!sel.f) {
+    $('mq').textContent = 'Wähle dein Fach';
+    fs.forEach(f => box.append(tile(f, count(Q.filter(q => q.f === f).length), fachColor(f), () => { sel.f = f; sel.s = null; renderMenu(); })));
+  } else if (!sel.s) {
+    $('mq').textContent = 'Welche Jahrgangsstufe?';
+    ss.forEach(s => box.append(tile(s, count(Q.filter(q => q.f === sel.f && q.s === s).length), col, () => { sel.s = s; renderMenu(); })));
+  } else {
+    $('mq').textContent = 'Welches Thema?';
+    const pool = Q.filter(q => q.f === sel.f && q.s === sel.s);
+    const ts = uniq(pool.map(q => q.t));
+    ts.forEach(t => box.append(tile(t, count(pool.filter(q => q.t === t).length), col, () => { sel.t = t; newGame('steps'); })));
+    if (ts.length > 1) box.append(tile('Alle Themen gemischt', count(pool.length), null, () => { sel.t = ALLE; newGame('steps'); }, 'all'));
+  }
+  saveSel();
+}
+function showMenu() {
+  S.state = 'title'; S.paused = false; S.trains = []; S.obZ = null; S.fallT = -1;
+  ['ovEnd', 'ovPause', 'qcard'].forEach(id => $(id).hidden = true);
+  turnTo('back'); S.order = []; hudKey = '';
+  $('ovTitle').hidden = false; renderMenu();
+}
+function newGame(kind) {
+  if (typeof kind === 'string') S.kind = kind;
+  const pool = S.kind === 'mix' ? Q.filter(q => picked.has(PK(q)))
+    : Q.filter(q => q.f === sel.f && q.s === sel.s && (sel.t === ALLE || q.t === sel.t));
+  if (!pool.length) { showMenu(); return; }
+  S.pool = pool;
+  Object.assign(S, { order: shuffle([...pool.keys()]), qi: 0, score: 0, lives: CFG.leben, streak: 0, right: 0, wrong: [], state: 'run', t: 0, obZ: null, fallT: -1, face: 'back', flipT: -1, pops: [], paused: false, d: 0, L: 0, px: 0, trains: [], spawnT: 1, inv: 0, jy: 0, jv: 0, runT: 0 });
+  $('ovTitle').hidden = $('ovEnd').hidden = $('ovPause').hidden = $('qcard').hidden = true;
+  renderHearts(); beep(520, .12); beep(780, .16, 'sine', .14, 0, .12);
+}
+function askQuestion() {
+  const q = S.pool[S.order[S.qi]];
+  S.cur = { q, shown: shuffle([...q.a]) };
+  S.timeLeft = CFG.zeit; S.state = 'question'; S.mood = 'think'; S.lastTick = 99;
+  $('qnum').textContent = `${S.kind === 'mix' ? q.f + ' ' + q.s + ' · ' : ''}${q.t} · Frage ${S.qi + 1} von ${S.order.length}`;
+  $('qtext').textContent = q.q;
+  const box = $('answers'); box.textContent = '';
+  S.cur.shown.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ans';
+    const l = document.createElement('b'); l.textContent = 'ABCD'[i];
+    const sp = document.createElement('span'); sp.textContent = a;
+    b.append(l, sp); b.addEventListener('click', () => answer(i));
+    box.append(b);
+  });
+  $('fb').hidden = true; $('qcard').hidden = false;
+  updateTimer();
+}
+function updateTimer() {
+  const f = Math.max(0, S.timeLeft / CFG.zeit);
+  const bar = $('tfill'); bar.style.width = (f * 100) + '%'; bar.style.background = `hsl(${Math.round(f * 135)} 72% 45%)`;
+  $('qtime').textContent = Math.ceil(Math.max(0, S.timeLeft)) + ' s';
+}
+function answer(i) {
+  if (S.state !== 'question') return;
+  const q = S.cur.q, right = q.a[0], ok = i >= 0 && S.cur.shown[i] === right;
+  [...$('answers').children].forEach((b, j) => {
+    b.disabled = true;
+    if (S.cur.shown[j] === right) b.classList.add('ok');
+    if (j === i && !ok) b.classList.add('bad');
+  });
+  S.qi++;
+  const fb = $('fb');
+  if (ok) {
+    const pts = Math.round((100 + 100 * S.timeLeft / CFG.zeit) * (1 + .1 * S.streak));
+    S.score += pts; S.streak++; S.right++; S.mood = 'happy'; S.fbDur = 1.1;
+    $('fbtext').textContent = `Richtig! +${pts} Punkte` + (S.streak > 1 ? ` · Serie ×${S.streak}` : '');
+    fb.className = 'fb good'; S.pops.push({ txt: '+' + pts, col: '#ffd23f', t: 0 });
+    beep(660, .1); beep(990, .18, 'sine', .14, 0, .09);
+  } else {
+    S.streak = 0; S.mood = 'sad'; S.fbDur = CFG.erklaerung; S.pendingTrip = true;
+    S.wrong.push({ q, given: i >= 0 ? S.cur.shown[i] : null });
+    $('fbtext').textContent = (i < 0 ? 'Zeit abgelaufen! ' : 'Leider falsch. ') + 'Richtig ist: ' + right + (q.e ? ' – ' + q.e : '');
+    fb.className = 'fb bad'; beep(240, .3, 'sawtooth', .08, 120);
+  }
+  fb.hidden = false; S.state = 'feedback'; S.t = 0;
+}
+function leaveFeedback() {
+  if (S.state !== 'feedback') return;
+  $('qcard').hidden = true; turnTo('back'); S.state = 'run'; S.t = 0;
+  if (S.pendingTrip) { S.obZ = 6; S.pendingTrip = false; }
+}
+function trip(txt = 'Autsch!', barrier = true) {
+  S.fallT = 0; S.obZ = barrier ? PZ + .15 : null; S.speed = 0; S.jy = 0; S.jv = 0; S.lives--; S.shake = 1; S.flash = .6;
+  S.pops.push({ txt, col: '#ff6b5a', t: 0 });
+  renderHearts(); beep(150, .25, 'square', .1, 60);
+}
+function endGame() {
+  S.state = 'end'; $('qcard').hidden = true; turnTo('back');
+  $('endTitle').textContent = S.lives <= 0 ? 'Gestolpert – Runde vorbei' : 'Ziel erreicht!';
+  $('eScore').textContent = S.score;
+  $('eRight').textContent = `${S.right} / ${S.qi}`;
+  $('eDist').textContent = Math.floor(S.d * 2.5) + ' m';
+  const list = $('missList'); list.textContent = '';
+  $('missHead').hidden = !S.wrong.length;
+  for (const w of S.wrong) {
+    const li = document.createElement('li'); li.textContent = w.q.q;
+    const sp = document.createElement('span');
+    sp.textContent = 'Richtig: ' + w.q.a[0] + (w.given ? ' · deine Antwort: ' + w.given : ' · keine Antwort') + (w.q.e ? ' · ' + w.q.e : '');
+    li.append(sp); list.append(li);
+  }
+  $('ovEnd').hidden = false;
+  beep(523, .14); beep(659, .14, 'sine', .14, 0, .13); beep(784, .25, 'sine', .14, 0, .26);
+}
+function update(dt) {
+  S.time += dt;
+  if (S.flipT >= 0) { S.flipT += dt; if (S.flipT >= .14) S.face = S.flipTo; if (S.flipT >= .28) S.flipT = -1; }
+  let target = 0;
+  switch (S.state) {
+    case 'title': case 'end': target = 3.5; break;
+    case 'run':
+      if (S.fallT >= 0) {
+        S.fallT += dt; S.speed = 0;
+        if (S.fallT >= FALL) { S.fallT = -1; S.obZ = null; S.inv = 1.3; if (S.lives <= 0) { endGame(); return; } }
+      } else {
+        S.runT += dt; target = tempoNow(); S.t += dt;
+        if (S.t > .4 && S.t < CFG.laufzeit - 2 && S.obZ === null) {
+          S.spawnT -= dt;
+          if (S.spawnT <= 0) { spawnTrains(); S.spawnT = CFG.zugAbstand * (.8 + Math.random() * .6) * CFG.tempo / tempoNow(); }
+        }
+        if (S.obZ !== null) { S.obZ -= S.speed * dt; if (S.obZ <= PZ + .15) trip(); }
+        else if (S.t >= CFG.laufzeit) {
+          if (S.qi >= S.order.length) { endGame(); return; }
+          S.state = 'stop'; S.t = 0;
+        }
+      }
+      break;
+    case 'stop':
+      S.t += dt;
+      if (S.speed < .4 && S.t > .35) { S.speed = 0; turnTo('front'); askQuestion(); }
+      break;
+    case 'question':
+      S.timeLeft -= dt; updateTimer();
+      if (S.timeLeft < 3.5 && Math.ceil(S.timeLeft) < S.lastTick) { S.lastTick = Math.ceil(S.timeLeft); beep(880, .05, 'square', .05); }
+      if (S.timeLeft <= 0) answer(-1);
+      break;
+    case 'feedback': S.t += dt; if (S.t >= S.fbDur) leaveFeedback(); break;
+  }
+  if (S.fallT < 0) S.speed += (target - S.speed) * Math.min(1, dt * (target > S.speed ? 2.2 : 5));
+  S.d += S.speed * dt; S.p += S.speed * dt * 1.15;
+  S.px += (S.L - S.px) * Math.min(1, dt * 12);
+  if (S.jy > 0 || S.jv > 0) { S.jv -= 16 * dt; S.jy += S.jv * dt; if (S.jy <= 0) { S.jy = 0; S.jv = 0; } }
+  S.inv = Math.max(0, S.inv - dt);
+  moveTrains(dt);
+  S.shake = Math.max(0, S.shake - dt * 1.8); S.flash = Math.max(0, S.flash - dt * 1.5);
+  for (const pp of S.pops) pp.t += dt * .9;
+  S.pops = S.pops.filter(pp => pp.t < 1);
+}
+function spawnTrains() {
+  const busy = l => S.trains.some(t => t.lane === l && t.z + t.len > 30);
+  const free = shuffle([-1, 0, 1].filter(l => !busy(l)));
+  if (free.length <= 1) return;
+  const n = free.length === 3 && Math.random() < CFG.doppelZug ? 2 : 1;
+  let trains = 0;
+  for (let i = 0; i < n; i++) {
+    const lane = free[i], empty = !S.trains.some(t => t.lane === lane);
+    if (Math.random() < CFG.huerden) { S.trains.push({ kind: 'hurdle', lane, z: 42, len: .15, v: 0, passed: false }); continue; }
+    const on = empty && Math.random() < CFG.gegenverkehr;
+    S.trains.push({ kind: 'train', lane, z: 42, len: on ? 3.5 + Math.random() * 1.5 : 4 + Math.random() * 5, v: on ? 6.5 : 0, col: TRAINS[Math.random() * TRAINS.length | 0], passed: false });
+    trains++;
+  }
+  if (trains === 2 && Math.random() < CFG.huerdeImSpalt) S.trains.push({ kind: 'hurdle', lane: free[2], z: 42, len: .15, v: 0, passed: false });
+}
+function jump() {
+  if (S.state !== 'run' || S.fallT >= 0 || S.paused || S.jy > 0 || S.obZ !== null) return;
+  S.jv = 5.4; S.jy = .001; beep(420, .16, 'sine', .08, 840);
+}
+function moveTrains(dt) {
+  const active = S.state === 'run' && S.fallT < 0;
+  for (const tr of S.trains) {
+    tr.z -= (S.speed + (active ? tr.v : 0)) * dt;
+    if (!tr.passed && tr.z + tr.len < PZ - .3) { tr.passed = true; if (S.state === 'run') { S.score += 10; } }
+  }
+  S.trains = S.trains.filter(t => t.z + t.len > -3);
+  if (!active || S.inv > 0) return;
+  const hit = S.trains.find(tr => Math.abs(S.px - tr.lane) < .55 && tr.z <= PZ + .25 && tr.z + tr.len >= PZ - .1 && !(tr.kind === 'hurdle' && S.jy > .4));
+  if (hit) { S.trains.splice(S.trains.indexOf(hit), 1); trip(hit.kind === 'hurdle' ? 'Hürde!' : 'Zug!', false); }
+}
+function move(dir) {
+  if (S.state !== 'run' || S.fallT >= 0 || S.paused) return;
+  const nl = Math.max(-1, Math.min(1, S.L + dir));
+  if (nl !== S.L) { S.L = nl; beep(480, .05, 'triangle', .06); }
+}
+let swipe = null;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('button,.qcard,.panel')) return; swipe = { x: e.clientX, y: e.clientY }; });
+stage.addEventListener('pointercancel', () => { swipe = null; });
+stage.addEventListener('pointerup', e => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+  if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+  else if (dy < -28 && Math.abs(dy) > Math.abs(dx)) jump();
+  else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+    const r = stage.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+    const h = H * .27, px = xOf(PZ, S.px), py = yOf(PZ) - S.jy * sc(PZ) * K();
+    if (Math.abs(cx - px) < h * .32 && cy > py - h * 1.3 && cy < py + h * .1) jump();
+    else if (cx < W * .35) move(-1); else if (cx > W * .65) move(1);
+  }
+});
+let hudKey = '';
+function hud() {
+  const tf = (tempoNow() / CFG.tempo).toFixed(1).replace('.', ',');
+  const k = `${S.score}|${S.qi}|${S.order.length}|${tf}`;
+  if (k === hudKey) return; hudKey = k;
+  $('score').textContent = `${S.score} Punkte · Tempo ${tf}×`;
+  $('prog').textContent = S.order.length ? `Frage ${Math.min(S.qi + (S.state === 'question' ? 1 : 0), S.order.length)} / ${S.order.length}` : `${Q.length} Fragen`;
+}
+const playing = () => ['run', 'stop', 'question', 'feedback'].includes(S.state);
+function togglePause(force) {
+  if (!playing()) return;
+  S.paused = force ?? !S.paused;
+  $('ovPause').hidden = !S.paused; $('bPause').textContent = S.paused ? 'Weiter' : 'Pause';
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (W && H) { if (!S.paused) update(dt); draw(); hud(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Bedienung ---------- */
+$('again').addEventListener('click', () => newGame());
+$('toMix').addEventListener('click', () => { mode = 'mix'; renderMenu(); });
+$('mixGo').addEventListener('click', () => newGame('mix'));
+$('mixAll').addEventListener('click', () => { Q.forEach(q => picked.add(PK(q))); saveMix(); syncMix(); });
+$('mixNone').addEventListener('click', () => { picked.clear(); saveMix(); syncMix(); });
+$('toMenu').addEventListener('click', () => { sel.t = null; showMenu(); });
+$('resume').addEventListener('click', () => togglePause(false));
+$('fbnext').addEventListener('click', leaveFeedback);
+$('bPause').addEventListener('click', () => togglePause());
+$('bSound').addEventListener('click', () => { sound = !sound; $('bSound').textContent = 'Ton: ' + (sound ? 'an' : 'aus'); });
+addEventListener('keydown', e => {
+  if (!$('ovData').hidden) { if (e.key === 'Escape') closeData(); return; }
+  const k = e.key.toLowerCase(), onBtn = e.target.tagName === 'BUTTON';
+  if (k === 'p' || k === 'escape') { togglePause(); return; }
+  if (S.paused) return;
+  if (S.state === 'run' && (k === 'arrowleft' || k === 'a')) { e.preventDefault(); move(-1); }
+  else if (S.state === 'run' && (k === 'arrowright' || k === 'd')) { e.preventDefault(); move(1); }
+  else if (S.state === 'run' && (k === 'arrowup' || k === 'w' || (k === ' ' && !onBtn))) { e.preventDefault(); jump(); }
+  else if (S.state === 'question') {
+    const m = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+    if (k in m && m[k] < S.cur.shown.length) { e.preventDefault(); answer(m[k]); }
+  } else if (S.state === 'feedback' && (k === 'enter' || k === ' ') && !onBtn) { e.preventDefault(); leaveFeedback(); }
+  else if (S.state === 'end' && (k === 'enter' || k === ' ') && !onBtn) { e.preventDefault(); newGame(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) togglePause(true); });
+
+/* ---------- Fragen verwalten ---------- */
+const status = (t, ok = true) => { const s = $('dStatus'); s.textContent = t; s.style.color = ok ? '' : '#c62828'; };
+function openData() {
+  togglePause(true);
+  $('dText').value = store.get() || builtIn; status('');
+  $('ovData').hidden = false; $('dText').focus();
+}
+function closeData() { $('ovData').hidden = true; }
+$('bData').addEventListener('click', openData);
+$('dClose').addEventListener('click', closeData);
+$('dApply').addEventListener('click', () => {
+  const txt = $('dText').value, p = parse(txt);
+  const sk = skipped;
+  if (!p.length) { status('Keine gültige Zeile gefunden. Jede Zeile braucht Fach, Stufe, Thema, Frage und mindestens zwei Antworten.', false); return; }
+  const saved = store.set(txt);
+  Q = p;
+  $('qcount').textContent = `${Q.length} eigene Fragen geladen`;
+  showMenu();
+  status(`${p.length} Fragen übernommen` + (saved ? ' und in diesem Browser gespeichert.' : ' (Speichern im Browser nicht möglich – gilt nur bis zum Neuladen).') + (sk ? ` ${sk} Zeile(n) unvollständig und übersprungen.` : ''));
+});
+$('dReset').addEventListener('click', () => { $('dText').value = builtIn; status('Beispielfragen eingesetzt – mit „Übernehmen“ bestätigen.'); store.set(null); });
+$('dCopy').addEventListener('click', () => {
+  const ta = $('dText');
+  navigator.clipboard?.writeText(ta.value).then(() => status('In die Zwischenablage kopiert.'), () => { ta.select(); status('Text markiert – jetzt mit Strg+C kopieren.'); }) ?? (ta.select(), status('Text markiert – jetzt mit Strg+C kopieren.'));
+});
+$('dFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const read = enc => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsText(f, enc); });
+  read('UTF-8').then(t => t.includes(String.fromCharCode(0xFFFD)) ? read('windows-1252') : t).then(t => {
+    $('dText').value = t.replace(/^\uFEFF/, '');
+    const n = parse(t).length;
+    status(`${n} Fragen aus „${f.name}“ erkannt` + (skipped ? `, ${skipped} Zeile(n) unvollständig` : '') + ' – mit „Übernehmen“ bestätigen.', n > 0);
+    e.target.value = '';
+  });
+});
+
+loadQ(); renderHearts(); renderMenu(); hud();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
