@@ -312,10 +312,10 @@ Physik;Q1;Dem Elektron auf der Spur;U_K wird verdoppelt, U_B bleibt gleich. Wie 
 const CFG = {
   zeit: 15,          // Sekunden pro Frage
   leben: 3,          // Stolperer bis Rundenende
-  laufzeit: 7,       // Sekunden Laufen (mit Zügen) zwischen zwei Fragen
+  laufzeit: 10,      // Sekunden Laufen (mit Zügen) zwischen zwei Fragen
   erklaerung: 3.2,   // Sekunden Anzeige nach falscher Antwort
   tempo: 8,          // Grundtempo (= 1,0×)
-  startFaktor: 1.2,  // Tempo beim Start (1,2×)
+  startFaktor: 1.4,  // Tempo beim Start (1,4×)
   maxFaktor: 3,      // Höchsttempo (3,0×)
   zuwachs: .015,     // Tempozuwachs pro Sekunde …
   beschleunigung: .00015, // … der selbst immer größer wird
@@ -962,10 +962,9 @@ stage.addEventListener('pointerup', e => {
 });
 let hudKey = '';
 function hud() {
-  const tf = (tempoNow() / CFG.tempo).toFixed(1).replace('.', ',');
-  const k = `${S.score}|${S.qi}|${S.order.length}|${tf}`;
+  const k = `${S.score}|${S.qi}|${S.order.length}`;
   if (k === hudKey) return; hudKey = k;
-  $('score').textContent = `${S.score} Punkte · Tempo ${tf}×`;
+  $('score').textContent = `${S.score} Punkte`;
   $('prog').textContent = S.order.length ? `Frage ${Math.min(S.qi + (S.state === 'question' ? 1 : 0), S.order.length)} / ${S.order.length}` : `${Q.length} Fragen`;
 }
 const playing = () => ['run', 'stop', 'question', 'feedback'].includes(S.state);
