@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funminton</title>
+<meta name="claude:search" content="Funminton ist ein Glücksrad für Badminton-Spielvariationen im Sportunterricht. Man dreht das Rad, es tickt und bleibt auf einer zufälligen Sonderregel stehen, die groß angezeigt wird. Seltene Regeln haben ein schmaleres Feld. Spielplatz-artiges Glücksrad in Gelb, Schwarz, Blau und Rot mit Federball-Optik.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laut, sportlich, Hallenstimmung – ein Spiel, kein Formular
+   IDEA: Hallenboden mit Spielfeldlinien, darauf ein Jahrmarkt-Glücksrad
+   PICTURE: das Rad selbst, groß, mit Federball als Nabe und Zeiger oben
+   COLOUR and TYPE: Vereinsfarben Gelb, Schwarz, Blau, Rot, Weiß; Lilita One + Nunito Sans
+   LAYOUT: Titel oben, Rad zentral, Ergebnis darunter; Editor als eigener Abschnitt */
+:root{color-scheme:light dark;--bg:light-dark(#ffec00,#111);--bg2:light-dark(#f2dc00,#1c1c1c);--line:light-dark(#111111cc,#ffec0080);--ink:light-dark(#111,#fff);--card:light-dark(#fff,#1c1c1c);--cink:light-dark(#111,#fff);--btn:light-dark(#111,#ffec00);--btnt:light-dark(#ffec00,#111);--yel:#ffec00;--red:#e2001a;--blue:#1d2f9f;--mut:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:800}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px max(5vw,16px) 0}
+.top h1{margin:0;font-size:clamp(40px,7vw,64px);line-height:1;}
+.top h1 span{color:var(--red)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.ghost[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+</style>
+<header class="top">
+  <h1>Fun<span>minton</span></h1>
+  <div class="tools">
+    <button class="ghost" id="bSound" aria-pressed="true">Ton an</button>
+    <button class="ghost" id="bRep" aria-pressed="false">Keine Wiederholung</button>
+    <button class="ghost" id="bFull">Vollbild</button>
+  </div>
+</header>
+
+<style>
+.court{position:relative;padding:20px max(5vw,16px) 36px;display:grid;justify-items:center;gap:20px;
+ background:linear-gradient(90deg,transparent calc(50% - 2px),var(--line) calc(50% - 2px) calc(50% + 2px),transparent 0) center/100% 100% no-repeat}
+.wheelbox{position:relative;width:min(88vw,62vh,620px);aspect-ratio:1}
+.wheelbox canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 18px #0005)}
+.ptr{position:absolute;left:50%;top:-14px;width:44px;height:58px;margin-left:-22px;transform-origin:50% 12px;z-index:2;filter:drop-shadow(0 4px 3px #0006)}
+.ptr.tick{animation:tk .12s ease-out}
+@keyframes tk{30%{transform:rotate(-16deg)}}
+.spin{background:var(--btn);color:var(--btnt);font-size:22px;min-height:60px;padding:0 40px;box-shadow:0 6px 0 var(--red);font-family:"Lilita One",sans-serif;font-weight:400}
+.spin:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red)}
+.spin:disabled{opacity:.6;cursor:wait}
+.hint{margin:0;font-size:14px;background:var(--bg);padding:2px 10px;position:relative}
+</style>
+<main class="court">
+  <div class="wheelbox">
+    <svg class="ptr" id="ptr" viewBox="0 0 44 58" aria-hidden="true"><path d="M4 8 Q22 -6 40 8 L22 56 Z" fill="#e2001a" stroke="#fff" stroke-width="3"/><circle cx="22" cy="14" r="5" fill="#fff"/></svg>
+    <canvas id="cv" role="img" aria-label="Glücksrad mit Spielvariationen"></canvas>
+  </div>
+  <button class="spin" id="bSpin">Rad drehen!</button>
+  <p class="hint">Leertaste dreht ebenfalls</p>
+</main>
+
+<style>
+.res{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0008;z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
+.res.on{opacity:1;pointer-events:auto}
+.rc{background:var(--card);color:var(--cink);border-radius:24px;padding:clamp(24px,5vw,48px);width:min(720px,100%);text-align:center;border:6px solid var(--btn);transform:scale(.85);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.res.on .rc{transform:none}
+.rc small{font-weight:800;color:var(--mut)}
+.rc .big{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:6px 0 14px;color:var(--red);text-wrap:balance}
+.rc p{font-size:clamp(17px,2.4vw,24px);margin:0 0 24px;text-wrap:pretty}
+.tmr{display:grid;justify-items:center;gap:10px;margin:-8px 0 24px}
+.tmr[hidden]{display:none}
+.tn{font-family:"Lilita One",sans-serif;font-size:clamp(64px,14vw,120px);line-height:1;font-variant-numeric:tabular-nums;color:var(--cink)}
+.tn.low{color:var(--red)}
+.tb{background:var(--cink);color:var(--card)}
+.rc .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rc .alt{background:#0000;color:var(--cink);border:2px solid currentColor}
+</style>
+<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <div class="rc">
+    <small id="rN"></small>
+    <div class="big" id="rT"></div>
+    <p id="rD"></p>
+    <div class="tmr" id="tmr" hidden><div class="tn" id="tN">30</div><button class="tb" id="bT">Timer starten</button></div>
+    <div class="row"><button class="spin" id="bAgain">Nochmal drehen</button><button class="alt" id="bClose">Los geht’s!</button></div>
+  </div>
+</div>
+
+<style>
+.panel{background:var(--bg2);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+.panel h2{font-size:32px;margin:0 0 4px;line-height:1.05}
+.panel .sub{margin:0 0 18px;opacity:.85}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.hist li{background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.hist .empty{background:none;padding:0;opacity:.7;font-weight:400}
+</style>
+<section class="panel">
+  <div class="wrap">
+    <h2>Zuletzt gedreht</h2>
+    <p class="sub">Die letzten Ergebnisse dieser Stunde</p>
+    <ul class="hist" id="hist"></ul>
+
+  </div>
+</section>
+
+<script>
+{
+const list = [
+ {t:"Schwache Hand",d:"Schläger in die andere Hand. Wer zurückwechselt, verliert den Punkt."},
+ {t:"Kein Smash",d:"Smashen ist verboten. Wer smasht, verliert den Punkt."},
+ {t:"Nur unterhand",d:"Kein Schlag über Kopfhöhe. Wer über Kopf schlägt, verliert den Punkt."},
+ {t:"Halbes Feld",d:"Gespielt wird nur in der linken Feldhälfte. Ball in der rechten Hälfte = aus."},
+ {t:"Nur Netzspiel",d:"Jeder Ball muss zwischen Netz und vorderer Aufschlaglinie landen."},
+ {t:"Mittleres Feld",d:"Jeder Ball muss zwischen vorderer Aufschlaglinie und hinterer Doppel-Aufschlaglinie landen. Zu kurz oder zu lang = Fehler."},
+ {t:"Nur Clears",d:"Jeder Schlag muss hoch und weit ins Hinterfeld gehen, hinter die Doppel-Aufschlaglinie."},
+ {t:"Doppelt",d:"Dieser Ballwechsel zählt 2 Punkte."},
+ {t:"Robin Hood",d:"Der Gewinner bekommt einen Punkt und klaut dem Gegner zusätzlich einen."},
+ {t:"Alles oder nichts",d:"Zählt die Schläge laut mit: Der Gewinner bekommt so viele Punkte, wie geschlagen wurde – höchstens 5."},
+ {t:"Sudden Death",d:"Wer diesen Ballwechsel verliert, verliert das ganze Spiel.",w:0.4},
+ {t:"Comeback",d:"Wer gerade zurückliegt, bekommt für diesen Ballwechsel 2 Punkte. Der Führende nur 1."},
+ {t:"Rollentausch",d:"Die Spielstände werden sofort getauscht. Danach geht es normal weiter."},
+ {t:"Schlagansage",d:"Vor jedem Schlag laut „Clear“, „Drop“ oder „Smash“ rufen. Passt der Schlag nicht zur Ansage, ist der Punkt weg."},
+ {t:"Drehung",d:"Nach jedem eigenen Schlag einmal um die eigene Achse drehen."},
+ {t:"Hepp-Ruf",d:"Bei jedem Schlag laut „Hepp!“ rufen. Wer es vergisst, verliert den Punkt."},
+ {t:"Zahlenkette",d:"Bei jedem Schlag die nächste Zahl rufen. Bei 3, 6, 9 … stattdessen „Feder!“. Ein Fehler kostet den Punkt."},
+ {t:"Kein Netzdrop",d:"Kein Ball darf kurz hinters Netz vor die vordere Aufschlaglinie gespielt werden. Wer es doch tut, verliert den Punkt."},
+ {t:"Platztausch",d:"Im Doppel: Nach jedem eigenen Schlag tauschen die Partner die Plätze. Im Einzel wechselt man nach jedem Schlag zwischen linker und rechter Feldhälfte."},
+ {t:"Ein Schläger",d:"Jedes Doppel hat nur einen Schläger und muss ihn nach jedem Schlag dem Partner übergeben."},
+ {t:"Dreifach",d:"Dieser Ballwechsel zählt 3 Punkte."},
+ {t:"Smash-Bonus",d:"Wer den Ballwechsel mit einem Smash gewinnt, bekommt 3 Punkte, sonst gibt es 1."},
+ {t:"Oldschool",d:"Nur der Aufschläger kann punkten. Gewinnt der Rückschläger, bekommt er keinen Punkt, aber den nächsten Aufschlag."},
+ {t:"Der Stärkere gewinnt",d:"Kein Ballwechsel! Liegestütz-Duell: Wer in 30 Sekunden mehr Liegestütze schafft, bekommt 5 Punkte.",sec:30},
+ {t:"Normal spielen",d:"Verschnaufpause: keine Sonderregel."}
+];
+const COLS = [["#ffec00","#111"],["#1d2f9f","#fff"],["#111","#ffec00"],["#e2001a","#fff"],["#fff","#111"]];
+function geo(){ const tot = list.reduce((a,v)=>a+(v.w||1),0); let acc=0;
+  return list.map(v=>{ const a0=acc/tot*TAU, len=(v.w||1)/tot*TAU; acc+=v.w||1; return [a0,len] }) }
+const under = ()=>{ const p = mod(-rot,TAU), g = geo(); for(let i=0;i<g.length;i++) if(p < g[i][0]+g[i][1]) return i; return g.length-1 };
+
+const $ = id=>document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d"), ptr = $("ptr");
+let rot = 0, spinning = false, sound = true, noRep = false, used = new Set(), hist = [], size = 0;
+const TAU = Math.PI*2, mod = (a,m)=>((a%m)+m)%m;
+const colOf = i=>{ let c = COLS[i%COLS.length]; if(i===list.length-1 && i%COLS.length===0 && i>0) c = COLS[2]; return c };
+
+function draw(){
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio||1;
+  size = r.width; if(!size) return;
+  if(cv.width !== Math.round(size*dpr)){ cv.width = cv.height = Math.round(size*dpr) }
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,size,size);
+  const c = size/2, R = c-10, n = list.length, G = geo();
+  ctx.beginPath(); ctx.arc(c,c,R+8,0,TAU); ctx.fillStyle="#111"; ctx.fill();
+  for(let i=0;i<n;i++){
+    const seg = G[i][1], a0 = rot + G[i][0] - Math.PI/2, [bg,tc] = colOf(i);
+    ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,R,a0,a0+seg); ctx.closePath();
+    ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle="#111"; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.translate(c,c); ctx.rotate(a0+seg/2);
+    ctx.fillStyle = tc; ctx.textAlign="right"; ctx.textBaseline="middle";
+    let fs = Math.max(11, Math.min(size/22, R*seg*0.42));
+    let s = list[i].t || "–"; const maxW = R*0.64;
+    ctx.font = `${fs}px "Lilita One", "Arial Black", sans-serif`;
+    while(ctx.measureText(s).width > maxW && fs > 11){ fs -= 1; ctx.font = `${fs}px "Lilita One", "Arial Black", sans-serif` }
+    while(ctx.measureText(s).width > maxW && s.length>2) s = s.slice(0,-2)+"…";
+    ctx.fillText(s, R-16, 0); ctx.restore();
+  }
+  for(let i=0;i<n;i++){ const a=rot+G[i][0]-Math.PI/2; ctx.beginPath(); ctx.arc(c+Math.cos(a)*(R+1),c+Math.sin(a)*(R+1),4,0,TAU); ctx.fillStyle="#fff"; ctx.fill() }
+  // Nabe als Federball von oben
+  const h = R*0.2;
+  ctx.beginPath(); ctx.arc(c,c,h*1.25,0,TAU); ctx.fillStyle="#111"; ctx.fill();
+  for(let k=0;k<16;k++){ const a=k*TAU/16+rot*0.3; ctx.beginPath(); ctx.moveTo(c,c); ctx.lineTo(c+Math.cos(a)*h*1.15,c+Math.sin(a)*h*1.15); ctx.strokeStyle="#ffffffcc"; ctx.lineWidth=2; ctx.stroke() }
+  ctx.beginPath(); ctx.arc(c,c,h*0.5,0,TAU); ctx.fillStyle="#f4e3c1"; ctx.fill(); ctx.strokeStyle="#c9a76a"; ctx.lineWidth=2; ctx.stroke();
+}
+const ro = new ResizeObserver(draw); ro.observe(cv);
+document.fonts && document.fonts.ready.then(draw);
+
+let ac;
+function tick(){
+  ptr.classList.remove("tick"); void ptr.offsetWidth; ptr.classList.add("tick");
+  if(!sound) return;
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(); o.type="square"; o.frequency.value=900;
+    g.gain.setValueAtTime(.06,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.05);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.06) }catch(e){}
+}
+function fanfare(){
+  if(!sound || !ac) return;
+  try{ [523,659,784,1047].forEach((f,i)=>{ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;
+    o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.32) }) }catch(e){}
+}
+
+function tone(f,d,v=.12){ if(!sound) return; try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime; o.type="square"; o.frequency.value=f;
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d+.02) }catch(e){} }
+let tInt = null, tSec = 0;
+function stopTimer(){ clearInterval(tInt); tInt = null }
+function setupTimer(v){
+  stopTimer(); const box=$("tmr"), n=$("tN");
+  if(!v.sec){ box.hidden = true; return }
+  tSec = v.sec; box.hidden = false; n.textContent = tSec; n.classList.remove("low"); $("bT").textContent = "Timer starten";
+}
+function startTimer(){
+  if(tInt){ stopTimer(); $("bT").textContent = "Weiter"; return }
+  const n=$("tN"); let left = n.textContent==="Zeit!" ? tSec : (+n.textContent || tSec);
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume() }catch(e){}
+  const end = performance.now() + left*1000; let shown = left;
+  n.textContent = left; n.classList.toggle("low", left<=5); $("bT").textContent = "Pause"; tone(660,.15);
+  tInt = setInterval(()=>{
+    const rest = Math.max(0, Math.ceil((end - performance.now())/1000));
+    if(rest !== shown){ shown = rest; n.textContent = rest; n.classList.toggle("low", rest<=5); if(rest>0 && rest<=3) tone(880,.1) }
+    if(rest === 0){ stopTimer(); n.textContent = "Zeit!"; tone(440,.8,.2); $("bT").textContent = "Neu starten" }
+  }, 100);
+}
+function pick(){
+  let pool = list.map((_,i)=>i);
+  if(noRep){ pool = pool.filter(i=>!used.has(i)); if(!pool.length){ used.clear(); pool = list.map((_,i)=>i) } }
+  let x = Math.random()*pool.reduce((a,i)=>a+(list[i].w||1),0);
+  for(const i of pool){ x -= list[i].w||1; if(x<0) return i }
+  return pool[pool.length-1];
+}
+function spin(){
+  if(spinning) return; closeRes();
+  spinning = true; $("bSpin").disabled = true;
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume() }catch(e){}
+  const t = pick(), f = .2 + Math.random()*.6, g = geo()[t];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = rot, delta = mod(-(g[0]+f*g[1]) - start, TAU) + TAU*(reduce?0:5+Math.floor(Math.random()*3));
+  const dur = reduce ? 300 : 4800 + Math.random()*1200, t0 = performance.now();
+  let last = under();
+  const step = now=>{
+    const p = Math.min(1,(now-t0)/dur), e = 1-Math.pow(1-p,4);
+    rot = start + delta*e; draw();
+    const cur = under(); if(cur!==last){ last=cur; tick() }
+    if(p<1) requestAnimationFrame(step); else done(t);
+  };
+  requestAnimationFrame(step);
+}
+function done(i){
+  spinning = false; $("bSpin").disabled = false; used.add(i);
+  hist.unshift(list[i].t); hist = hist.slice(0,10); renderHist();
+  $("rN").textContent = `Variation ${i+1} von ${list.length}`;
+  $("rT").textContent = list[i].t; $("rD").textContent = list[i].d || ""; setupTimer(list[i]);
+  $("res").classList.add("on"); $("bClose").focus(); fanfare();
+}
+function closeRes(){ $("res").classList.remove("on"); stopTimer() }
+
+function renderHist(){
+  const h = $("hist"); h.innerHTML = "";
+  if(!hist.length){ const li=document.createElement("li"); li.className="empty"; li.textContent="Noch nicht gedreht."; h.append(li); return }
+  hist.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; h.append(li) });
+}
+
+$("bT").onclick = startTimer; $("bSpin").onclick = spin; $("bAgain").onclick = spin; $("bClose").onclick = closeRes;
+$("res").onclick = e=>{ if(e.target.id==="res") closeRes() };
+$("bSound").onclick = e=>{ sound=!sound; e.currentTarget.setAttribute("aria-pressed",sound); e.currentTarget.textContent = sound?"Ton an":"Ton aus" };
+$("bRep").onclick = e=>{ noRep=!noRep; used.clear(); e.currentTarget.setAttribute("aria-pressed",noRep) };
+$("bFull").onclick = async ()=>{ try{ document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen() }catch(e){} };
+document.addEventListener("keydown", e=>{
+  const tag = e.target.tagName;
+  if(e.code==="Space" && tag!=="INPUT" && tag!=="TEXTAREA" && tag!=="BUTTON"){ e.preventDefault(); spin() }
+  if(e.key==="Escape") closeRes();
+});
+renderHist(); draw();
+}
+</script>
+</body>
+</html>
