@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektrochemie · Chemie GK Q1 · Claßen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* IDEA: Stromkreis als Stationsplan – jede Station ist ein Bauteil im Kreis, erledigte Stationen leuchten.
+   COLOUR: Tinte (dunkles Graphit) + Chemie-Orange als Strom; Kupfer-Ton für Akzente. TYPE: Space Grotesk + Source Sans 3 */
+:root{--ink:#1d2327;--ink2:#2c353b;--mut:#5f6b73;--bg:#f4f1ec;--card:#fff;--line:#ddd6cc;--soft:#f7efe6;--or:#e0701f;--or2:#b5530c;--cu:#b87333;--ok:#1f8a4c;--okbg:#e3f4ea;--bad:#c2392f;--badbg:#fbe5e2;--y:#c99400;--ybg:#fff3cf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px)}h2{font-size:22px}h3{font-size:18px}
+a{color:var(--or2)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--or)}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}
+button.pri:hover{background:var(--or2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select,textarea{min-height:42px;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:6px 10px}
+textarea{width:100%;min-height:110px;resize:vertical}
+header{background:var(--ink);color:#fff}
+header .in{max-width:980px;margin:auto;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{font-family:"Space Grotesk";font-weight:700;font-size:19px;color:#fff;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+header .brand i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--or);box-shadow:0 0 10px var(--or)}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+main{max-width:980px;margin:auto;padding:24px max(4vw,16px) 90px}
+.mut{color:var(--mut)}.small{font-size:15px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.hero{display:grid;gap:6px}
+.kicker{font-family:"Space Grotesk";font-weight:700;color:var(--or2);letter-spacing:.04em;text-transform:uppercase;font-size:14px}
+.leit{font-size:19px;max-width:46em}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.stat{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;display:grid}
+.stat b{font-family:"Space Grotesk";font-size:26px;line-height:1;color:var(--or2)}
+/* Stationsplan */
+.plan{margin-top:18px;background:var(--ink);border-radius:18px;padding:12px;overflow:hidden}
+.plan svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node:focus{outline:none}.node:focus-visible circle.ring{stroke:#fff;stroke-width:4}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:18px}
+.tile{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit}
+.tile:hover{border-color:var(--or)}
+.tile .no{grid-row:span 3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700;border:2px solid var(--line);color:var(--mut)}
+.tile.s1 .no{border-color:var(--or);color:var(--or2)}
+.tile.s2 .no{background:var(--or);border-color:var(--or);color:#fff}
+.tile h3{font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--or2);margin-right:6px}
+.tag.w{background:#e9eef2;color:var(--ink2)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--or)}
+/* Station */
+.crumb{font-size:15px;color:var(--mut);margin-bottom:12px}.crumb a{color:var(--mut)}
+.stHead{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.bigno{width:64px;height:64px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font:700 28px "Space Grotesk";grid-row:span 2}
+.ziele{margin:0;padding-left:20px}.ziele li{margin:2px 0}
+.secT{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.secT h2{font-size:20px}
+.secT span{flex:none;font:700 13px "Space Grotesk";background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;letter-spacing:.05em}
+.prose p{margin:0 0 12px}.prose ul{margin:0 0 12px;padding-left:22px}.prose li{margin:3px 0}
+.prose h3{margin:18px 0 8px;font-size:19px}
+.formel{font-size:19px;text-align:center;background:var(--soft);border-radius:10px;padding:10px 12px;margin:0 0 10px;overflow-x:auto}
+.merke{border:2px solid var(--or);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:#fff}
+.merke b:first-child{color:var(--or2)}
+.achtung{border:2px dashed var(--y);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--ybg)}
+.fig{margin:6px 0 16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);text-align:center;margin-top:4px}
+table.t{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:16px;background:#fff}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+table.t th{background:var(--soft);font-family:"Space Grotesk";font-weight:700}
+.tw{overflow-x:auto}
+.lab{border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.lab .lh{background:var(--ink);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lab .lh b{font-family:"Space Grotesk";margin-right:auto}
+.lab .lb{padding:14px}
+.lab ol{margin:6px 0 10px;padding-left:22px}
+.safe{display:flex;gap:10px;align-items:flex-start;background:var(--ybg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.safe .ic{flex:none;width:26px;height:26px;border-radius:6px;background:#111;color:#fff;display:grid;place-items:center;font-weight:700}
+.frei{display:flex;align-items:center;gap:8px;font-weight:600}
+.frei input{width:22px;min-height:22px;height:22px}
+/* Aufgaben */
+.ex{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.ex.ok{border-color:var(--ok)}.ex.sol{border-color:var(--y)}
+.exTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.exTop b{font-family:"Space Grotesk";margin-right:auto}
+.chip{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.sol{background:var(--ybg);color:#7a5a00}
+.q{margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font-weight:400}
+.opts button[aria-pressed=true]{border-color:var(--or);background:var(--soft);font-weight:600}
+.opts .isok{border-color:var(--ok)!important;background:var(--okbg)!important}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:6px 0}
+.gap{width:8.5em;margin:2px 3px}
+.lt{white-space:pre-wrap;line-height:2.3}
+.bad{border-color:var(--bad)!important;background:var(--badbg)!important}
+.good{border-color:var(--ok)!important;background:var(--okbg)!important}
+.num{display:flex;gap:10px;align-items:center;max-width:340px}.num input{flex:1}
+.ord{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ord li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;background:#fff}
+.ord li span.n{font:700 15px "Space Grotesk";color:var(--mut)}
+.ord button{min-width:44px;padding:4px}
+.grid{border-collapse:collapse}.grid th,.grid td{border:1px solid var(--line);padding:6px;text-align:center}.grid th{background:var(--soft);font-family:"Space Grotesk"}
+.grid select{min-width:64px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}.fb.info{background:var(--soft)}
+.fb p{margin:4px 0}
+.cd{font:700 16px "Space Grotesk"}
+.self{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.self button[aria-pressed=true]{border-color:var(--or);background:var(--soft)}
+.teil{border:1.5px solid var(--line);border-radius:14px;margin-bottom:12px;background:#fff;overflow:hidden}
+.teil summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:center;font-family:"Space Grotesk";font-weight:700}
+.teil summary::-webkit-details-marker{display:none}
+.teil summary .chip{margin-left:auto}
+.teil .tb{padding:0 16px 14px}
+.tool{background:var(--ink);color:#fff;border-radius:14px;padding:16px;margin:4px 0 16px}
+.tool h3{color:#fff;margin-bottom:8px}
+.tool .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.tool label{display:grid;gap:4px;font-size:15px}
+.tool select{background:#fff;color:var(--ink)}
+.tool .out{margin-top:12px;background:var(--ink2);border-radius:10px;padding:12px;display:grid;gap:4px}
+.tool .out b{color:#ffb27a}
+.tool .big{font:700 30px "Space Grotesk";color:#ffb27a}
+.navS{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.navS a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;font-weight:600}
+.gate{max-width:460px;margin:40px auto}
+.gate form{display:grid;gap:10px;margin-top:14px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+pre.exp{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+@media(max-width:620px){.pair{grid-template-columns:1fr}.stHead{grid-template-columns:1fr}.bigno{grid-row:auto}}
+@media print{header,.navS,.acts,button{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="brand" href="#"><i></i><span>Elektrochemie · Claßen</span></a><button type="button" id="meBtn" hidden>Mein Stand</button></div></header>
+<main id="app"><p class="empty">Lädt …</p></main>
+<script src="stationen.js"></script>
+<script>
+(function(){
+const K=window.KURS, ST=window.STATIONEN, TAB=window.TABELLEN, HZ=window.HALBZELLEN;
+const app=document.getElementById('app');
+const KEY='elektrochemie-uv2-v1', COOLDOWN=10000, MAXFAIL=3;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* **fett**  X^{2+}  H_{2} */
+function inl(s){let h=esc(s);
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\/\/(.+?)\/\//g,'<em>$1</em>');
+  h=h.replace(/_\{([^}]*)\}/g,'<sub>$1</sub>').replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>');
+  return h}
+/* ---------- Speicher ---------- */
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.x=S.x||{};S.v=S.v||{};S.f=S.f||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ---------- Hilfen ---------- */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function perm(n){if(n<2)return[...Array(n).keys()];let p,k=0;do{p=shuffle([...Array(n).keys()]);k++}while(k<20&&p.every((v,i)=>v===i));return p}
+const norm=s=>String(s).toLowerCase().replace(/[\s_{}]/g,'').replace(/[−–]/g,'-').replace(/²/g,'2').replace(/³/g,'3').replace(/⁺/g,'+').replace(/₂/g,'2').replace(/\^/g,'').replace(/[.;!]+$/,'');
+function num(s){if(s==null)return NaN;let t=String(s).replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.').replace(/[a-zA-Z%]+$/,'');return t===''?NaN:Number(t)}
+function allEx(st){const L=[];(st.aufgaben||[]).forEach((a,i)=>L.push([st.id+':'+i,a]));(st.teile||[]).forEach(t=>(t.aufgaben||[]).forEach((a,i)=>L.push([st.id+':'+t.id+':'+i,a,t.id])));return L}
+function exState(k){return S.x[k]||{}}
+function stProgress(st){
+  const L=allEx(st);let need=0,done=0;
+  if(st.teile){const req=st.wahlAnzahl||st.teile.length;
+    const tDone=st.teile.map(t=>{const ks=(t.aufgaben||[]).map((_,i)=>st.id+':'+t.id+':'+i);return ks.length&&ks.every(k=>exState(k).done)});
+    const nT=tDone.filter(Boolean).length;need=req+(st.aufgaben||[]).length;done=Math.min(nT,req)+(st.aufgaben||[]).filter((_,i)=>exState(st.id+':'+i).done).length;
+  }else{need=L.length;done=L.filter(([k])=>exState(k).done).length}
+  return{need,done,pct:need?done/need:0}}
+function stStatus(st){const p=stProgress(st);return p.done>=p.need&&p.need?2:(p.done>0||S.v[st.id])?1:0}
+/* ---------- Abbildungen ---------- */
+const FIG={
+daniell:`<svg viewBox="0 0 640 330" role="img" aria-label="Aufbau des Daniell-Elements">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0701f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c353b"/></marker></defs>
+<rect x="40" y="150" width="200" height="150" rx="6" fill="#e8f0f6" stroke="#2c353b" stroke-width="2"/><rect x="400" y="150" width="200" height="150" rx="6" fill="#d9ecf7" stroke="#2c353b" stroke-width="2"/>
+<rect x="45" y="190" width="190" height="106" fill="#c9dbe8" opacity=".6"/><rect x="405" y="190" width="190" height="106" fill="#8fc1e3" opacity=".6"/>
+<rect x="70" y="110" width="22" height="170" fill="#9aa4ab" stroke="#2c353b"/><rect x="548" y="110" width="22" height="170" fill="#b87333" stroke="#2c353b"/>
+<path d="M200 192 v-62 q0-20 20-20 h200 q20 0 20 20 v62" fill="none" stroke="#cfc6b8" stroke-width="22"/><path d="M200 192 v-62 q0-20 20-20 h200 q20 0 20 20 v62" fill="none" stroke="#2c353b" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="320" y="96" text-anchor="middle" font-size="15" fill="#2c353b">Salzbrücke (KNO₃)</text>
+<line x1="81" y1="110" x2="81" y2="40" stroke="#2c353b" stroke-width="2"/><line x1="559" y1="110" x2="559" y2="40" stroke="#2c353b" stroke-width="2"/>
+<line x1="81" y1="40" x2="294" y2="40" stroke="#2c353b" stroke-width="2"/><line x1="346" y1="40" x2="559" y2="40" stroke="#2c353b" stroke-width="2"/>
+<circle cx="320" cy="40" r="26" fill="#fff" stroke="#2c353b" stroke-width="2"/><text x="320" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="#2c353b">V</text>
+<line x1="170" y1="26" x2="260" y2="26" stroke="#e0701f" stroke-width="3" marker-end="url(#ar)"/><text x="215" y="18" text-anchor="middle" font-size="14" fill="#b5530c">e⁻</text>
+<line x1="380" y1="26" x2="470" y2="26" stroke="#e0701f" stroke-width="3" marker-end="url(#ar)"/><text x="425" y="18" text-anchor="middle" font-size="14" fill="#b5530c">e⁻</text>
+<text x="22" y="100" font-size="16" font-weight="700" fill="#2c353b">Zn (−)</text><text x="574" y="100" font-size="16" font-weight="700" fill="#2c353b">Cu (+)</text>
+<text x="140" y="320" text-anchor="middle" font-size="14" fill="#2c353b">Zinksulfatlösung · Anode: Oxidation</text>
+<text x="500" y="320" text-anchor="middle" font-size="14" fill="#2c353b">Kupfersulfatlösung · Kathode: Reduktion</text>
+<text x="104" y="250" font-size="14" fill="#2c353b">Zn → Zn²⁺ + 2e⁻</text><text x="412" y="250" font-size="14" fill="#2c353b">Cu²⁺ + 2e⁻ → Cu</text>
+<line x1="290" y1="140" x2="250" y2="140" stroke="#2c353b" stroke-width="2" marker-end="url(#ab)"/><text x="300" y="145" font-size="13" fill="#2c353b">Anionen</text>
+<line x1="350" y1="160" x2="390" y2="160" stroke="#2c353b" stroke-width="2" marker-end="url(#ab)"/><text x="290" y="165" font-size="13" fill="#2c353b">Kationen</text>
+</svg>`,
+doppelschicht:`<svg viewBox="0 0 640 230" role="img" aria-label="Elektrochemische Doppelschicht an Zink und Kupfer">
+<g font-size="15" fill="#2c353b"><rect x="60" y="30" width="60" height="170" fill="#9aa4ab" stroke="#2c353b"/><text x="90" y="220" text-anchor="middle" font-weight="700">Zink</text>
+<g fill="#2c353b" font-size="18" font-weight="700"><text x="78" y="60">−</text><text x="78" y="90">−</text><text x="78" y="120">−</text><text x="78" y="150">−</text><text x="78" y="180">−</text><text x="96" y="75">−</text><text x="96" y="135">−</text><text x="96" y="165">−</text></g>
+<g fill="#e0701f"><circle cx="140" cy="55" r="11"/><circle cx="148" cy="95" r="11"/><circle cx="138" cy="135" r="11"/><circle cx="150" cy="175" r="11"/><circle cx="175" cy="75" r="11"/><circle cx="172" cy="150" r="11"/></g>
+<g fill="#fff" font-size="11" font-weight="700" text-anchor="middle"><text x="140" y="59">2+</text><text x="148" y="99">2+</text><text x="138" y="139">2+</text><text x="150" y="179">2+</text><text x="175" y="79">2+</text><text x="172" y="154">2+</text></g>
+<text x="215" y="110">viele Zn²⁺ gehen in Lösung,</text><text x="215" y="130">Metall stark negativ</text>
+<rect x="400" y="30" width="60" height="170" fill="#b87333" stroke="#2c353b"/><text x="430" y="220" text-anchor="middle" font-weight="700">Kupfer</text>
+<g fill="#2c353b" font-size="18" font-weight="700"><text x="418" y="90">−</text><text x="436" y="150">−</text></g>
+<g fill="#4a90c2"><circle cx="482" cy="85" r="11"/><circle cx="486" cy="150" r="11"/></g>
+<g fill="#fff" font-size="11" font-weight="700" text-anchor="middle"><text x="482" y="89">2+</text><text x="486" y="154">2+</text></g>
+<text x="515" y="110">wenige Cu²⁺,</text><text x="515" y="130">schwach negativ</text></g></svg>`,
+she:`<svg viewBox="0 0 640 300" role="img" aria-label="Standard-Wasserstoffelektrode">
+<rect x="170" y="110" width="200" height="170" rx="6" fill="#eef4f8" stroke="#2c353b" stroke-width="2"/><rect x="175" y="150" width="190" height="125" fill="#cfe2ef" opacity=".7"/>
+<path d="M240 30 h60 v40 h-12 v130 h-36 v-130 h-12 z" fill="#fff" stroke="#2c353b" stroke-width="2"/>
+<rect x="258" y="200" width="24" height="44" fill="#7d868c" stroke="#2c353b"/><line x1="270" y1="30" x2="270" y2="200" stroke="#2c353b" stroke-width="2"/>
+<g fill="#fff" stroke="#2c353b"><circle cx="250" cy="238" r="5"/><circle cx="292" cy="226" r="5"/><circle cx="245" cy="214" r="4"/><circle cx="296" cy="250" r="4"/><circle cx="253" cy="190" r="4"/></g>
+<line x1="300" y1="50" x2="360" y2="50" stroke="#2c353b" stroke-width="2"/><text x="368" y="55" font-size="15" fill="#2c353b">H₂ (p = 1013 hPa)</text>
+<text x="390" y="230" font-size="15" fill="#2c353b">platiniertes Platin</text><line x1="384" y1="225" x2="286" y2="222" stroke="#2c353b"/>
+<text x="390" y="265" font-size="15" fill="#2c353b">c(H₃O⁺) = 1 mol/L, 25 °C</text>
+<text x="40" y="100" font-size="16" font-weight="700" fill="#b5530c">E° = 0 V</text></svg>`,
+bindung:`<svg viewBox="0 0 640 230" role="img" aria-label="Metallgitter mit Elektronengas und Ionengitter">
+<g font-size="15" fill="#2c353b"><rect x="20" y="20" width="280" height="170" rx="10" fill="#eef1f3" stroke="#2c353b"/>
+${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<circle cx="${60+c*52}" cy="${50+r*38}" r="15" fill="#9aa4ab" stroke="#2c353b"/><text x="${60+c*52}" y="${55+r*38}" text-anchor="middle" font-size="12" font-weight="700">+</text>`).join('')).join('')}
+${[[85,68],[137,105],[190,70],[240,140],[110,150],[215,105],[163,145],[75,105]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#e0701f"/>`).join('')}
+<text x="160" y="212" text-anchor="middle" font-weight="700">Metall: Atomrümpfe + Elektronengas</text>
+<rect x="340" y="20" width="280" height="170" rx="10" fill="#f5efe7" stroke="#2c353b"/>
+${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>{const p=(r+c)%2===0;return `<circle cx="${380+c*52}" cy="${50+r*38}" r="${p?11:16}" fill="${p?'#e0701f':'#4a90c2'}" stroke="#2c353b"/><text x="${380+c*52}" y="${55+r*38}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${p?'+':'−'}</text>`}).join('')).join('')}
+<text x="480" y="212" text-anchor="middle" font-weight="700">Salz: Ionengitter</text></g></svg>`
+};
+/* ---------- Blöcke ---------- */
+function blocks(lines){let h='',list=[];const fl=()=>{if(list.length){h+='<ul>'+list.map(x=>'<li>'+inl(x)+'</li>').join('')+'</ul>';list=[]}};
+  for(const l of lines||[]){let m;
+    if(m=l.match(/^-\s+(.*)$/)){list.push(m[1]);continue}fl();
+    if(m=l.match(/^##\s+(.*)$/))h+='<h3>'+inl(m[1])+'</h3>';
+    else if(m=l.match(/^Formel:\s*(.*)$/))h+='<div class="formel">'+inl(m[1])+'</div>';
+    else if(m=l.match(/^Merke:\s*(.*)$/))h+='<div class="merke"><b>Merke:</b> '+inl(m[1])+'</div>';
+    else if(m=l.match(/^Achtung:\s*(.*)$/))h+='<div class="achtung"><b>Achtung:</b> '+inl(m[1])+'</div>';
+    else if(m=l.match(/^Bild:\s*(\w+)$/))h+=FIG[m[1]]?'<figure class="fig">'+FIG[m[1]]+'</figure>':'';
+    else if(m=l.match(/^Tabelle:\s*(\w+)$/)){const T=TAB[m[1]];if(T)h+='<div class="tw"><table class="t"><thead><tr>'+T.kopf.map(x=>'<th>'+inl(x)+'</th>').join('')+'</tr></thead><tbody>'+T.zeilen.map(r=>'<tr>'+r.map(x=>'<td>'+inl(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+    else if(m=l.match(/^Werkzeug:\s*(\w+)$/))h+='<div data-tool="'+m[1]+'"></div>';
+    else h+='<p>'+inl(l)+'</p>'}
+  fl();return h}
+/* ---------- Zugang ---------- */
+function vGate(){document.getElementById('meBtn').hidden=true;
+  app.innerHTML=`<div class="gate card"><div class="kicker">${esc(K.kurs)}</div><h1>${esc(K.titel)}</h1><p class="mut">${esc(K.untertitel)}</p>
+  <form id="gf"><label for="gn">Dein Vorname (für deinen Lernstand)</label><input id="gn" maxlength="30" autocomplete="given-name" required value="${esc(S.name||'')}">
+  <label for="gc">Kurscode</label><input id="gc" autocomplete="off" required><div class="err" id="ge" role="alert"></div><button class="pri">Los geht’s</button></form>
+  <p class="small mut">Dein Lernstand wird nur in diesem Browser gespeichert. Nichts wird verschickt.</p></div>`;
+  document.getElementById('gf').onsubmit=e=>{e.preventDefault();const c=norm(document.getElementById('gc').value),n=document.getElementById('gn').value.trim();
+    if(c!==norm(K.kurscode)){document.getElementById('ge').textContent='Der Kurscode stimmt nicht.';return}
+    S.ok=1;S.name=n;save();route()}}
+/* ---------- Startseite ---------- */
+function planSVG(){const W=920,H=300,x0=70,x1=850,y0=60,y1=240;
+  const pts=[];const n=ST.length;
+  // Stationen gleichmäßig auf Ober- und Unterseite verteilen
+  const top=Math.ceil(n/2),bot=n-top;
+  for(let i=0;i<top;i++)pts.push([x0+80+i*(x1-x0-160)/(top-1||1),y0]);
+  for(let i=0;i<bot;i++)pts.push([x1-80-i*(x1-x0-160)/((bot-1)||1),y1]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stationsplan als Stromkreis"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="24" fill="none" stroke="#56626a" stroke-width="4"/>`;
+  // Batterie links
+  s+=`<rect x="${x0-14}" y="${(y0+y1)/2-30}" width="28" height="60" fill="#1d2327"/><line x1="${x0-22}" y1="${(y0+y1)/2-8}" x2="${x0+22}" y2="${(y0+y1)/2-8}" stroke="#e0701f" stroke-width="5"/><line x1="${x0-12}" y1="${(y0+y1)/2+8}" x2="${x0+12}" y2="${(y0+y1)/2+8}" stroke="#e0701f" stroke-width="5"/><text x="${x0+30}" y="${(y0+y1)/2+5}" fill="#cbd2d6" font-size="14" font-family="Space Grotesk">UV II</text>`;
+  // Strom-Fortschritt
+  ST.forEach((st,i)=>{const[x,y]=pts[i],k=stStatus(st);
+    const fill=k===2?'#e0701f':k===1?'#1d2327':'#1d2327',stroke=k?'#e0701f':'#8a959c';
+    s+=`<g class="node" tabindex="0" role="link" data-go="${st.id}" aria-label="Station ${st.nr}: ${esc(st.titel)}">${k===2?`<circle cx="${x}" cy="${y}" r="34" fill="#e0701f" opacity=".25"/>`:''}<circle class="ring" cx="${x}" cy="${y}" r="24" fill="${fill}" stroke="${stroke}" stroke-width="3" ${st.pflicht?'':'stroke-dasharray="5 4"'}/><text x="${x}" y="${y+7}" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="20" fill="${k===2?'#fff':k?'#ffb27a':'#cbd2d6'}">${st.nr}</text><text x="${x}" y="${y<150?y-36:y+48}" text-anchor="middle" font-size="13" fill="#cbd2d6" font-family="Source Sans 3">${esc(st.titel.length>24?st.titel.slice(0,23)+'…':st.titel)}</text></g>`});
+  return s+'</svg>'}
+function vStart(){document.getElementById('meBtn').hidden=false;
+  const done=ST.filter(s=>stStatus(s)===2).length,pfl=ST.filter(s=>s.pflicht),pd=pfl.filter(s=>stStatus(s)===2).length;
+  let h=`<div class="hero"><div class="kicker">${esc(K.kurs)} · ${esc(K.untertitel)}</div><h1>Hallo ${esc(S.name||'')}!</h1><p class="leit">${esc(K.leitfrage)}</p></div>
+  <div class="stats"><div class="stat"><b>${pd}/${pfl.length}</b><span class="small mut">Pflichtstationen</span></div><div class="stat"><b>${done}/${ST.length}</b><span class="small mut">Stationen insgesamt</span></div></div>
+  <div class="plan">${planSVG()}</div>
+  <p class="small mut" style="margin-top:8px">Durchgezogener Kreis = Pflichtstation, gestrichelt = Wahlstation. Die Reihenfolge wählst du selbst, Station 1–3 empfehlen sich als Start. Erledigte Stationen leuchten.</p>
+  <div class="list">`;
+  for(const st of ST){const p=stProgress(st),k=stStatus(st);
+    h+=`<a class="tile s${k}" href="#${st.id}"><span class="no">${st.nr}</span><h3>${esc(st.titel)}</h3><span class="small mut">${inl(st.kurz)}</span><span><span class="tag ${st.pflicht?'':'w'}">${st.pflicht?'Pflicht':'Wahl'}</span>${st.versuch?'<span class="tag w">Labor</span>':''}<span class="small mut">${p.done}/${p.need} Aufgaben</span><span class="prog"><i style="width:${Math.round(p.pct*100)}%"></i></span></span></a>`}
+  app.innerHTML=h+'</div>';
+  app.querySelectorAll('.node').forEach(n=>{const go=()=>location.hash=n.dataset.go;n.onclick=go;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+/* ---------- Station ---------- */
+function vStation(st){document.getElementById('meBtn').hidden=false;S.v[st.id]=1;save();
+  const i=ST.indexOf(st),prev=ST[i-1],next=ST[i+1];
+  let h=`<div class="crumb"><a href="#">Stationsplan</a> › Station ${st.nr}</div>
+  <div class="stHead"><div class="bigno">${st.nr}</div><div class="kicker">${st.pflicht?'Pflichtstation':'Wahlstation'}${st.versuch?' · mit Laborstation':''}</div><h1>${esc(st.titel)}</h1></div>
+  <div class="card"><b>Am Ende der Station kannst du …</b><ul class="ziele">${st.ziele.map(z=>'<li>'+inl(z)+'</li>').join('')}</ul></div>
+  <div class="secT"><span>EINSTIEG</span><h2>${inl(st.kurz)}</h2></div><div class="prose"><p>${inl(st.einstieg)}</p></div>`;
+  if(st.vorher){const k=st.id+':vorher';h+=`<div class="ex"><div class="exTop"><b>Deine Hypothese</b></div><p class="q">${inl(st.vorher.frage)}</p><textarea data-free="${k}" aria-label="Hypothese">${esc(S.f[k]||'')}</textarea></div>`}
+  if(st.versuch){const v=st.versuch,k=st.id+':frei',kb=st.id+':beob';
+    h+=`<div class="secT"><span>LABOR</span><h2>${esc(v.titel)}</h2></div><div class="lab"><div class="lh"><b>Laborstation</b><label class="frei"><input type="checkbox" data-frei="${k}" ${S.f[k]?'checked':''}> Freigabe durch ${esc(K.lehrkraft)} erhalten</label></div><div class="lb">
+    <p><b>Material:</b> ${inl(v.material)}</p><b>Durchführung:</b><ol>${v.schritte.map(x=>'<li>'+inl(x)+'</li>').join('')}</ol>
+    <div class="safe"><span class="ic">!</span><span>${inl(v.sicherheit)}</span></div>
+    <p style="margin:14px 0 6px"><b>Beobachtung:</b></p><textarea data-free="${kb}" aria-label="Beobachtung" ${S.f[k]?'':'disabled'} placeholder="${S.f[k]?'Notiere hier deine Beobachtungen.':'Erst nach der Freigabe.'}">${esc(S.f[kb]||'')}</textarea></div></div>`}
+  h+=`<div class="secT"><span>WISSEN</span><h2>Information</h2></div><div class="prose">${blocks(st.info)}</div>`;
+  if(st.teile){h+=`<div class="secT"><span>WAHL</span><h2>Wähle ${st.wahlAnzahl} von ${st.teile.length}</h2></div>`;
+    for(const t of st.teile){const ks=t.aufgaben.map((_,j)=>st.id+':'+t.id+':'+j),dn=ks.every(k=>exState(k).done);
+      h+=`<details class="teil" data-teil="${t.id}"><summary>${esc(t.titel)}<span class="chip ${dn?'ok':''}">${dn?'erledigt':ks.filter(k=>exState(k).done).length+'/'+ks.length}</span></summary><div class="tb prose">${blocks(t.info)}<div data-exs="${t.id}"></div></div></details>`}}
+  h+=`<div class="secT"><span>AUFGABEN</span><h2>Übe und prüfe dich</h2></div><div id="exs"></div>`;
+  h+=`<div class="secT"><span>SICHERUNG</span><h2>Das nimmst du mit</h2></div><div class="merke"><b>Merke:</b> ${inl(st.merke)}</div>`;
+  h+=`<div class="navS">${prev?`<a href="#${prev.id}">← ${prev.nr}. ${esc(prev.titel)}</a>`:'<span></span>'}${next?`<a href="#${next.id}">${next.nr}. ${esc(next.titel)} →</a>`:`<a href="#">Zum Stationsplan</a>`}</div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-free]').forEach(t=>t.oninput=()=>{S.f[t.dataset.free]=t.value;save()});
+  app.querySelectorAll('[data-frei]').forEach(c=>c.onchange=()=>{S.f[c.dataset.frei]=c.checked;save();const ta=app.querySelector(`[data-free="${st.id}:beob"]`);if(ta){ta.disabled=!c.checked;ta.placeholder=c.checked?'Notiere hier deine Beobachtungen.':'Erst nach der Freigabe.'}});
+  app.querySelectorAll('[data-tool="zellbaukasten"]').forEach(mountZell);
+  const box=document.getElementById('exs');(st.aufgaben||[]).forEach((a,j)=>mountEx(box,a,st.id+':'+j,j+1));
+  (st.teile||[]).forEach(t=>{const b=app.querySelector(`[data-exs="${t.id}"]`);t.aufgaben.forEach((a,j)=>mountEx(b,a,st.id+':'+t.id+':'+j,j+1,()=>{const ks=t.aufgaben.map((_,q)=>st.id+':'+t.id+':'+q),dn=ks.every(k=>exState(k).done);const c=b.closest('details').querySelector('summary .chip');c.className='chip '+(dn?'ok':'');c.textContent=dn?'erledigt':ks.filter(k=>exState(k).done).length+'/'+ks.length}))});
+}
+/* ---------- Zellbaukasten ---------- */
+function mountZell(el){const opt=HZ.map((z,i)=>`<option value="${i}">${z.name.replace(/\^\{([^}]*)\}/g,'$1')} (${String(z.e.toFixed(2)).replace('.',',')} V)</option>`).join('');
+  el.innerHTML=`<div class="tool"><h3>Zellbaukasten</h3><div class="row"><label>Halbzelle 1<select id="z1">${opt}</select></label><label>Halbzelle 2<select id="z2">${opt}</select></label></div><div class="out" id="zo" aria-live="polite"></div></div>`;
+  const a=el.querySelector('#z1'),b=el.querySelector('#z2'),o=el.querySelector('#zo');a.value=3;b.value=6;
+  const f=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2).replace('.',',');
+  const lcm=(x,y)=>{const g=(m,n)=>n?g(n,m%n):m;return x*y/g(x,y)};
+  const upd=()=>{const A=HZ[+a.value],B=HZ[+b.value];if(A===B){o.innerHTML='Wähle zwei verschiedene Halbzellen.';return}
+    const an=A.e<B.e?A:B,ka=A.e<B.e?B:A,dE=ka.e-an.e,l=lcm(an.z,ka.z),cA=l/an.z,cK=l/ka.z,c=n=>n>1?n+' ':'';
+    o.innerHTML=`<span>Anode (Minuspol, Oxidation): <b>${inl(an.name)}</b></span><span>Kathode (Pluspol, Reduktion): <b>${inl(ka.name)}</b></span>
+    <span>ΔE = ${f(ka.e)} V − (${f(an.e)} V)</span><span class="big">${dE.toFixed(2).replace('.',',')} V</span>
+    <span>Gesamtgleichung: ${inl(c(cA)+an.met+' + '+c(cK)+ka.ion+' → '+c(cA)+an.ion+' + '+c(cK)+ka.met)}</span>`};
+  a.onchange=b.onchange=upd;upd()}
+/* ---------- Aufgaben ---------- */
+const TYPNAME={mc:'Auswahl',zuordnen:'Zuordnen',luecke:'Lückentext',rechnen:'Rechnen',reihenfolge:'Reihenfolge',offen:'Offene Aufgabe',raster:'Beobachtungsraster'};
+function mountEx(box,a,key,nr,onChange){
+  const el=document.createElement('div');el.className='ex';box.appendChild(el);
+  let st=Object.assign({fails:0,until:0},S.x[key]||{});let timer=null;
+  const put=()=>{S.x[key]=st;save();onChange&&onChange()};
+  const head=()=>`<div class="exTop"><b>Aufgabe ${nr} · ${TYPNAME[a.typ]||''}</b><span class="chip">AFB ${a.afb||'–'}</span>${st.done?`<span class="chip ${st.how==='sol'?'sol':'ok'}">${st.how==='sol'?'mit Lösung':st.how==='self'?'bearbeitet':'gelöst'}</span>`:''}</div>`;
+  const fb=(cls,html)=>{const f=el.querySelector('.fb');f.className='fb show '+cls;f.innerHTML=html};
+  const erkl=()=>a.erkl?'<p><b>Erklärung:</b> '+inl(a.erkl)+'</p>':'';
+  let body='',check=null,reveal=null;
+  if(a.typ==='mc'){const ord=st.ord||perm(a.opts.length);st.ord=ord;const sel=new Set();
+    body=`<p class="q">${inl(a.frage)}${a.multi?' <span class="mut small">(Mehrere Antworten möglich)</span>':''}</p><div class="opts">${ord.map(i=>`<button type="button" data-i="${i}" aria-pressed="false">${inl(a.opts[i])}</button>`).join('')}</div>`;
+    setTimeout(()=>el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!a.multi){sel.clear();el.querySelectorAll('.opts button').forEach(x=>x.setAttribute('aria-pressed','false'))}
+      if(sel.has(i)){sel.delete(i);b.setAttribute('aria-pressed','false')}else{sel.add(i);b.setAttribute('aria-pressed','true')}}));
+    check=()=>{if(!sel.size)return null;const ok=a.ok.length===sel.size&&a.ok.every(i=>sel.has(i));return ok};
+    reveal=()=>el.querySelectorAll('.opts button').forEach(b=>{if(a.ok.includes(+b.dataset.i))b.classList.add('isok')})}
+  else if(a.typ==='zuordnen'){const R=a.paare.map(p=>p[1]),ord=st.ord||perm(R.length);st.ord=ord;
+    body=`<p class="q">${inl(a.frage)}</p>${a.paare.map((p,i)=>`<div class="pair"><span>${inl(p[0])}</span><select data-p="${i}" aria-label="${esc(p[0])}"><option value="">– wählen –</option>${ord.map(j=>`<option value="${j}">${esc(R[j].replace(/\^\{([^}]*)\}|_\{([^}]*)\}/g,'$1$2'))}</option>`).join('')}</select></div>`).join('')}`;
+    check=()=>{const s=[...el.querySelectorAll('select[data-p]')];if(s.some(x=>x.value===''))return null;let ok=true;s.forEach(x=>{const g=+x.value===+x.dataset.p;x.classList.toggle('bad',!g);x.classList.toggle('good',g);if(!g)ok=false});return ok};
+    reveal=()=>el.querySelectorAll('select[data-p]').forEach(x=>{x.value=x.dataset.p;x.classList.remove('bad');x.classList.add('good')})}
+  else if(a.typ==='luecke'){const parts=a.text.split(/(\[\[.*?\]\])/);let gi=0;const sol=[];
+    const html=parts.map(p=>{const m=p.match(/^\[\[(.*)\]\]$/);if(m){sol.push(m[1].split('|'));return `<input class="gap" data-g="${gi++}" aria-label="Lücke ${gi}" autocomplete="off">`}return inl(p)}).join('');
+    body=`${a.frage?`<p class="q">${inl(a.frage)}</p>`:''}<div class="lt">${html}</div>`;
+    check=()=>{const g=[...el.querySelectorAll('.gap')];if(g.some(x=>!x.value.trim()))return null;let ok=true;g.forEach(x=>{const good=sol[+x.dataset.g].some(s=>norm(s)===norm(x.value));x.classList.toggle('bad',!good);x.classList.toggle('good',good);if(!good)ok=false});return ok};
+    reveal=()=>el.querySelectorAll('.gap').forEach(x=>{x.value=sol[+x.dataset.g][0];x.classList.remove('bad');x.classList.add('good')})}
+  else if(a.typ==='rechnen'){body=`<p class="q">${inl(a.frage)}</p><div class="num"><input inputmode="decimal" aria-label="Ergebnis" autocomplete="off"><span>${esc(a.einheit||'')}</span></div>`;
+    check=()=>{const x=el.querySelector('.num input'),v=num(x.value);if(isNaN(v))return null;const tol=(a.tol??1)/100,ok=a.tol===0?v===a.loesung:Math.abs(v-a.loesung)<=Math.abs(a.loesung)*tol+1e-9;x.classList.toggle('bad',!ok);x.classList.toggle('good',ok);return ok};
+    reveal=()=>{const x=el.querySelector('.num input');x.value=String(a.loesung).replace('.',',');x.classList.add('good')}}
+  else if(a.typ==='reihenfolge'){let ord=st.ord||perm(a.items.length);
+    const draw=()=>{el.querySelector('.ord').innerHTML=ord.map((j,p)=>`<li><span class="n">${p+1}.</span><span>${inl(a.items[j])}</span><button type="button" data-u="${p}" aria-label="nach oben" ${p===0?'disabled':''}>↑</button><button type="button" data-d="${p}" aria-label="nach unten" ${p===ord.length-1?'disabled':''}>↓</button></li>`).join('');
+      el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const p=+b.dataset.u;[ord[p-1],ord[p]]=[ord[p],ord[p-1]];draw()});
+      el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const p=+b.dataset.d;[ord[p+1],ord[p]]=[ord[p],ord[p+1]];draw()})};
+    body=`<p class="q">${inl(a.frage)}</p><ol class="ord"></ol>`;setTimeout(draw);
+    check=()=>ord.every((v,i)=>v===i);reveal=()=>{ord=[...a.items.keys()];draw()}}
+  else if(a.typ==='raster'){body=`<p class="q">${inl(a.frage)}</p><div class="tw"><table class="grid"><tr><th></th>${a.spalten.map(s=>'<th>'+inl(s)+'</th>').join('')}</tr>${a.zeilen.map((z,r)=>`<tr><th>${inl(z)}</th>${a.spalten.map((_,c)=>`<td><select data-row="${r}" data-col="${c}" aria-label="${esc(z)} und ${esc(a.spalten[c])}"><option value=""></option><option>+</option><option>−</option><option>/</option></select></td>`).join('')}</tr>`).join('')}</table></div>`;
+    check=()=>{const s=[...el.querySelectorAll('select[data-row]')];if(s.some(x=>!x.value))return null;let ok=true;s.forEach(x=>{const g=x.value===a.loesung[+x.dataset.row][+x.dataset.col];x.classList.toggle('bad',!g);x.classList.toggle('good',g);if(!g)ok=false});return ok};
+    reveal=()=>el.querySelectorAll('select[data-row]').forEach(x=>{x.value=a.loesung[+x.dataset.row][+x.dataset.col];x.classList.remove('bad');x.classList.add('good')})}
+  else if(a.typ==='offen'){body=`<p class="q">${inl(a.frage)}</p><textarea aria-label="Deine Antwort">${esc(st.text||'')}</textarea>`}
+  el.innerHTML=head()+'<div class="body">'+body+'</div><div class="acts"></div><div class="fb"></div>';
+  const acts=el.querySelector('.acts');
+  if(a.typ==='offen'){const ta=el.querySelector('textarea');
+    acts.innerHTML=`<button type="button" class="pri" data-m>Musterlösung vergleichen</button><span class="small mut">Schreibe zuerst mindestens zwei Sätze.</span>`;
+    const mb=acts.querySelector('[data-m]');const upd=()=>{mb.disabled=ta.value.trim().length<40};ta.oninput=()=>{st.text=ta.value;S.x[key]=st;save();upd()};upd();
+    const showM=()=>{fb('info',`<p><b>Musterlösung:</b></p><p>${inl(a.muster)}</p><p><b>Wie gut passt deine Antwort?</b></p><div class="self">${['vollständig','teilweise','kaum'].map(v=>`<button type="button" data-s="${v}" aria-pressed="${st.self===v}">${v}</button>`).join('')}</div>`);
+      el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st.self=b.dataset.s;st.done=true;st.how='self';put();el.querySelector('.exTop').outerHTML=head();el.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))})};
+    mb.onclick=showM;if(st.self||st.shown)showM();mb.addEventListener('click',()=>{st.shown=true;S.x[key]=st;save()});
+    if(st.done)el.classList.add('ok');return}
+  acts.innerHTML=`<button type="button" class="pri" data-c>Prüfen</button><button type="button" data-l hidden>Lösung anzeigen</button><span class="cd" aria-live="polite"></span>`;
+  const cb=acts.querySelector('[data-c]'),lb=acts.querySelector('[data-l]'),cd=acts.querySelector('.cd');
+  const lockTick=()=>{const r=Math.ceil((st.until-Date.now())/1000);if(r>0){cb.disabled=true;cd.textContent='Nächster Versuch in '+r+' s'}else{clearInterval(timer);timer=null;cb.disabled=false;cd.textContent='';if(st.fails>=MAXFAIL&&!st.done)lb.hidden=false}};
+  const lock=()=>{if(!timer)timer=setInterval(lockTick,250);lockTick()};
+  const finish=(how)=>{st.done=true;st.how=how;st.until=0;put();el.classList.add(how==='sol'?'sol':'ok');el.querySelector('.exTop').outerHTML=head();cb.hidden=true;lb.hidden=true;cd.textContent=''};
+  cb.onclick=()=>{if(st.until>Date.now())return;const r=check();if(r===null){fb('info','<p>Bearbeite zuerst alle Felder.</p>');return}
+    if(r){fb('ok','<p><b>Richtig!</b></p>'+erkl());finish('ok')}
+    else{st.fails++;st.until=Date.now()+COOLDOWN;put();fb('bad','<p><b>Noch nicht richtig.</b> Rot markierte Felder prüfen.</p>'+(a.hinweis?'<p><b>Hinweis:</b> '+inl(a.hinweis)+'</p>':''));lock()}};
+  lb.onclick=()=>{reveal&&reveal();fb('info','<p><b>Lösung</b></p>'+erkl());finish('sol')};
+  if(st.done){reveal&&reveal();el.classList.add(st.how==='sol'?'sol':'ok');cb.hidden=true;fb(st.how==='sol'?'info':'ok',(st.how==='sol'?'<p><b>Lösung</b></p>':'<p><b>Richtig!</b></p>')+erkl());
+    acts.insertAdjacentHTML('beforeend','<button type="button" data-r>Nochmal üben</button>');acts.querySelector('[data-r]').onclick=()=>{delete S.x[key];save();const y=window.scrollY;route(true);window.scrollTo(0,y)}}
+  else if(st.until>Date.now())lock();else if(st.fails>=MAXFAIL)lb.hidden=false;
+}
+/* ---------- Mein Stand ---------- */
+function vMe(){const lines=[`Lernstand Elektrochemie UV II – ${S.name||''} – ${new Date().toLocaleDateString('de-DE')}`,''];
+  let h=`<div class="crumb"><a href="#">Stationsplan</a> › Mein Stand</div><h1>Mein Stand</h1><div class="card"><div class="tw"><table class="t"><thead><tr><th>Station</th><th>Status</th><th>Aufgaben</th><th>davon mit Lösung</th></tr></thead><tbody>`;
+  for(const st of ST){const p=stProgress(st),k=stStatus(st),L=allEx(st),sol=L.filter(([q])=>exState(q).how==='sol').length;
+    const s=k===2?'abgeschlossen':k===1?'begonnen':'offen';h+=`<tr><td>${st.nr}. ${esc(st.titel)}</td><td>${s}</td><td>${p.done}/${p.need}</td><td>${sol}</td></tr>`;lines.push(`${st.nr}. ${st.titel}: ${s}, ${p.done}/${p.need} Aufgaben, ${sol} mit Lösung`)}
+  h+=`</tbody></table></div><div class="acts"><button type="button" class="pri" id="cp">Lernstand kopieren</button><span class="small mut" id="cpm"></span></div><pre class="exp" id="ex">${esc(lines.join('\n'))}</pre>
+  <p class="small mut">Kopiere den Text und schicke ihn auf Nachfrage an ${esc(K.lehrkraft)}.</p></div>
+  <div class="card"><h2>Neu starten</h2><p class="small mut">Löscht deinen gesamten Lernstand in diesem Browser.</p><button type="button" id="rs">Lernstand löschen</button></div>`;
+  app.innerHTML=h;
+  document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));document.getElementById('cpm').textContent='Kopiert.'}catch(e){document.getElementById('cpm').textContent='Bitte den Text unten markieren und kopieren.'}};
+  document.getElementById('rs').onclick=()=>{if(confirm('Wirklich den gesamten Lernstand löschen?')){localStorage.removeItem(KEY);S={x:{},v:{},f:{}};route()}}}
+/* ---------- Router ---------- */
+function route(keep){const h=decodeURIComponent(location.hash.slice(1));
+  if(!S.ok){vGate();return}
+  const st=ST.find(s=>s.id===h);
+  if(st)vStation(st);else if(h==='stand')vMe();else vStart();if(!keep)window.scrollTo(0,0)}
+document.getElementById('meBtn').onclick=()=>location.hash='stand';
+addEventListener('hashchange',()=>route());route();
+})();
+</script>
+</body>
+</html>
