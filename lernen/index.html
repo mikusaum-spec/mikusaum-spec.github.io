@@ -77,7 +77,7 @@ main{max-width:860px;margin:auto;padding:22px max(4vw,16px) 80px}
 .merke{border:2px solid var(--acc);border-radius:10px;padding:10px 14px;margin:0 0 12px}
 .achtung{border:2px dashed var(--y);border-radius:10px;padding:10px 14px;margin:0 0 12px}
 .merke b:first-child,.achtung b:first-child{margin-right:6px}
-.bild{margin:4px 0 14px;text-align:center}.bild img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.mat{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--acc);border-radius:10px;font-weight:700;text-decoration:none}.mat:hover{background:var(--soft)}.bild{margin:4px 0 14px;text-align:center}.bild img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
 .nach{margin:0 20px 20px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}.nach ul{margin:4px 0 0;padding-left:20px}
 .term{border-bottom:2px dotted var(--acc);cursor:pointer}
 dl.gl{margin:0}dl.gl dt{font-weight:700;margin-top:14px}dl.gl dd{margin:2px 0 0}
@@ -215,6 +215,7 @@ function blocks(lines,base){
     else if(m=l.match(/^(Merke|Achtung):\s*(.*)$/)){flushP();h+='<div class="'+m[1].toLowerCase()+'"><b>'+m[1]+':</b>'+inl(m[2])+'</div>'}
     else if(m=l.match(/^Bild:\s*(.*)$/)){flushP();const src=m[1].trim();if(!/^(https?:|\/\/|javascript:|data:)/i.test(src))h+='<div class="bild"><img alt="" loading="lazy" src="'+esc(base+src)+'"></div>'}
     else if(m=l.match(/^Simulation:\s*(.*?)\s*\|\s*(https?:\/\/\S+)$/)){flushP();h+='<p><a href="'+esc(m[2])+'" target="_blank" rel="noopener">Simulation: '+esc(m[1])+' ↗</a></p>'}
+    else if(m=l.match(/^Material:\s*(.*?)\s*\|\s*(\S+)$/)){flushP();const src=m[2];if(!/^(javascript:|data:|\/\/)/i.test(src)){const href=/^https?:/i.test(src)?src:base+src;h+='<p><a class="mat" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(m[1])+' ↗</a></p>'}}
     else para.push(l);
   }flushP();flushL();return h}
 const text2html=s=>blocks(String(s||'').split('\n'),'');

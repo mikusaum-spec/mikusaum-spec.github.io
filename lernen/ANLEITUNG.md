@@ -60,6 +60,7 @@ Merke: Vierfache Spannung → doppelte Geschwindigkeit.
 Achtung: Gilt nur für v ≪ c.
 Bild: bilder/elektronenkanone.svg
 Simulation: Elektronenkanone | https://classen.contagged.info/…
+Material: AB 1 als PDF | material/AB1.pdf
 
 # Begriffe
 Glühkathode, Anode, Beschleunigungsspannung
@@ -134,3 +135,9 @@ Elektrische Feldstärke (auch: Feldstärke): Kraft pro Probeladung: E = F/q.
 - Nach einer falschen Antwort ist die Aufgabe 10 Sekunden gesperrt. Neuladen hilft nicht.
 - Danach werden die Antworten bei Multiple Choice, Zuordnen und Reihenfolge neu gemischt.
 - Nach 3 Fehlversuchen erscheint „Lösung anzeigen“. Die Aufgabe zählt dann als „mit Lösung“, nicht als „gelöst“.
+
+## Arbeitsblätter einbinden
+
+- `Bild: material/ab1-1.jpg` zeigt eine Seite des Arbeitsblatts direkt auf der Infotafel.
+- `Material: AB 1 als PDF | material/AB1.pdf` erzeugt einen Knopf, der die Datei in einem neuen Tab öffnet (zum Ausdrucken oder Herunterladen).
+- Bilder und PDFs legst du im Kursordner ab, z. B. `kurse/thermodynamik/material/`.
