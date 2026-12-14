@@ -404,17 +404,18 @@ function exBlock(a,key,nr){const x=exState(key);
   return h+'</div>'}
 function vMappe(){document.getElementById('meBtn').hidden=false;
   let h=`<div class="noprint crumb"><a href="#">Stationsplan</a> › <a href="#stand">Mein Stand</a> › Meine Mappe</div>
-  <div class="noprint card"><b>So speicherst du deine Mappe als PDF:</b> Klicke auf „Drucken / als PDF speichern“ und wähle im Druckfenster als Ziel „Als PDF speichern“. Auf Tablet und Handy findest du die Funktion unter „Teilen“ bzw. „Drucken“.<div class="acts"><button type="button" class="pri" id="pr">Drucken / als PDF speichern</button><label class="small"><input type="checkbox" id="onlyDone" checked> nur bearbeitete Stationen</label></div></div>
+  <div class="noprint card"><b>So speicherst du deine Mappe als PDF:</b> Klicke auf „Drucken / als PDF speichern“ und wähle im Druckfenster als Ziel „Als PDF speichern“. Auf Tablet und Handy findest du die Funktion unter „Teilen“ bzw. „Drucken“.<div class="acts"><button type="button" class="pri" id="pr">Drucken / als PDF speichern</button></div></div>
   <div class="mappe"><div class="mkopf"><span>${esc(K.kurs)} · ${esc(K.titel)} · ${esc(K.untertitel)}</span><span>${esc(S.name||'')} · ${new Date().toLocaleDateString('de-DE')}</span></div><h1>Meine Mappe: ${esc(K.titel)}</h1>`;
   for(const st of ST){const used=stStatus(st)>0||S.f[st.id+':vorher']||S.f[st.id+':beob'];
-    h+=`<section class="mst" data-used="${used?1:0}"><h2>Station ${st.nr}: ${esc(st.titel)}</h2>`;
+    if(!used)continue;
+    h+=`<section class="mst"><h2>Station ${st.nr}: ${esc(st.titel)}</h2>`;
     if(st.vorher)h+=`<p><b>Meine Hypothese:</b> ${S.f[st.id+':vorher']?esc(S.f[st.id+':vorher']).replace(/\n/g,'<br>'):'<span class="mut">–</span>'}</p>`;
     if(st.versuch)h+=`<p><b>${esc(st.versuch.titel)} – Beobachtung:</b> ${S.f[st.id+':beob']?esc(S.f[st.id+':beob']).replace(/\n/g,'<br>'):'<span class="mut">–</span>'}</p>`;
     (st.teile||[]).forEach(t=>{const ks=t.aufgaben.map((_,j)=>st.id+':'+t.id+':'+j);if(ks.some(k=>exState(k).done)){h+=`<h3>${esc(t.titel)}</h3>`;t.aufgaben.forEach((a,j)=>h+=exBlock(a,ks[j],j+1))}});
     (st.aufgaben||[]).forEach((a,j)=>h+=exBlock(a,st.id+':'+j,j+1));
     h+=`<div class="merke"><b>Merke:</b> ${inl(st.merke)}</div></section>`}
+  if(!ST.some(st=>stStatus(st)>0||S.f[st.id+':vorher']||S.f[st.id+':beob']))h+='<p class="mut">Du hast noch keine Station bearbeitet.</p>';
   app.innerHTML=h+'</div>';
-  const cb=document.getElementById('onlyDone'),apply=()=>app.querySelectorAll('.mst').forEach(s=>s.hidden=cb.checked&&s.dataset.used==='0');cb.onchange=apply;apply();
   document.getElementById('pr').onclick=()=>window.print()}
 /* ---------- Router ---------- */
 function route(keep){const h=decodeURIComponent(location.hash.slice(1));
