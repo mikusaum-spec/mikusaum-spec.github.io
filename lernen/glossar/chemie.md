@@ -76,3 +76,22 @@ Prinzip von Le Chatelier (auch: Le Chatelier): Übt man auf ein Gleichgewicht ei
 Vollpipette: Glasgerät, mit dem man ein festes Volumen (z. B. 10,0 mL) sehr genau abmessen kann.
 Autoprotolyse: Reaktion von Wasser-Molekülen untereinander: 2 H_2O(l) ⇌ H_3O^+(aq) + OH^−(aq). In reinem Wasser ist c(H_3O^+) = c(OH^−) = 10^{-7} mol/L.
 Zustandssymbol (auch: Zustandssymbole, Aggregatzustand): Angabe des Zustands hinter der Formel in einer Reaktionsgleichung: (s) fest, (l) flüssig, (g) gasförmig, (aq) in Wasser gelöst.
+Kalorimeter: Gut isoliertes Gefäß, in dem man die Wärme einer Reaktion über die Temperaturänderung der Lösung misst.
+Wärmekapazität des Kalorimeters (auch: Kalorimeterkonstante): Wärme, die das Kalorimeter aufnimmt, wenn es sich um 1 K erwärmt (Formelzeichen C_K, Einheit J/K).
+System: Der betrachtete Teil der Welt, z. B. das Reaktionsgemisch.
+Umgebung: Alles außerhalb des Systems.
+Offenes System: System, das Stoff und Energie mit der Umgebung austauscht.
+Geschlossenes System: System, das nur Energie, aber keinen Stoff mit der Umgebung austauscht.
+Isoliertes System: System, das weder Stoff noch Energie mit der Umgebung austauscht.
+Innere Energie: Gesamte in einem System gespeicherte Energie, z. B. in chemischen Bindungen und in der Bewegung der Teilchen (Formelzeichen U).
+Erster Hauptsatz der Thermodynamik (auch: 1. Hauptsatz, Energieerhaltungssatz): Energie kann weder erzeugt noch vernichtet werden: ΔU = Q + W.
+Volumenarbeit: Arbeit, die ein System verrichtet, wenn es sich gegen den äußeren Druck ausdehnt, z. B. durch ein entstehendes Gas.
+Reaktionsenthalpie (auch: Enthalpieänderung): Wärme, die ein System bei konstantem Druck mit der Umgebung austauscht (Formelzeichen ΔH).
+Exotherm: Das System gibt Wärme an die Umgebung ab; ΔH < 0.
+Endotherm: Das System nimmt Wärme aus der Umgebung auf; ΔH > 0.
+Neutralisationsenthalpie (auch: molare Neutralisationsenthalpie): Reaktionsenthalpie pro Mol gebildetem Wasser; für starke Säuren und Basen etwa −57 kJ/mol.
+Energiediagramm (auch: Enthalpiediagramm): Diagramm, das die Enthalpie der Edukte mit der der Produkte vergleicht.
+Lösungsenthalpie: Enthalpieänderung beim Lösen von 1 mol eines Stoffes; Summe aus Gitter- und Solvatationsenergie.
+Gitterenergie: Energie, die nötig ist, um ein Ionengitter in freie Ionen zu zerlegen (endotherm).
+Solvatationsenergie (auch: Hydratationsenergie, Solvatation, Hydratation): Energie, die frei wird, wenn sich Lösungsmittelmoleküle an Ionen anlagern (exotherm).
+Harnstoff: Organische Verbindung CO(NH_2)_2, kein Salz; Kühlmittel in vielen Sofort-Kühlkompressen.
