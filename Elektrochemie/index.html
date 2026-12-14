@@ -136,7 +136,12 @@ table.t th{background:var(--soft);font-family:"Space Grotesk";font-weight:700}
 .empty{padding:30px;text-align:center;color:var(--mut)}
 pre.exp{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
 @media(max-width:620px){.pair{grid-template-columns:1fr}.stHead{grid-template-columns:1fr}.bigno{grid-row:auto}}
-@media print{header,.navS,.acts,button{display:none!important}body{background:#fff}}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;font-weight:600;color:var(--ink)}.btnlink.pri{background:var(--or);border-color:var(--or);color:#fff}
+.mappe{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:24px;margin-top:16px}
+.mkopf{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:14px}
+.mappe h1{font-size:28px;margin-bottom:8px}.mst{margin-top:22px}.mst h2{font-size:20px;border-bottom:2px solid var(--or);padding-bottom:4px;margin-bottom:10px}.mst h3{font-size:17px;margin:12px 0 6px}
+.mx{margin:8px 0 10px}.mx p{margin:2px 0}.ans{background:var(--soft);border-radius:8px;padding:6px 10px}
+@page{margin:15mm}@media print{header,.navS,.acts,button,.noprint{display:none!important}body{background:#fff;font-size:12pt}main{padding:0;max-width:none}.mappe{border:0;padding:0;margin:0}.mst{break-inside:auto}.mx,.merke{break-inside:avoid}h2{break-after:avoid}a{color:inherit}}
 </style>
 </head>
 <body>
@@ -264,7 +269,7 @@ function vStart(){document.getElementById('meBtn').hidden=false;
   const done=ST.filter(s=>stStatus(s)===2).length,pfl=ST.filter(s=>s.pflicht),pd=pfl.filter(s=>stStatus(s)===2).length;
   let h=`<div class="hero"><div class="kicker">${esc(K.kurs)} · ${esc(K.untertitel)}</div><h1>Hallo ${esc(S.name||'')}!</h1><p class="leit">${esc(K.leitfrage)}</p></div>
   <div class="stats"><div class="stat"><b>${pd}/${pfl.length}</b><span class="small mut">Pflichtstationen</span></div><div class="stat"><b>${done}/${ST.length}</b><span class="small mut">Stationen insgesamt</span></div></div>
-  <div class="plan">${planSVG()}</div>
+  <div class="plan">${planSVG()}</div><div class="acts"><a class="btnlink" href="#mappe">Meine Mappe als PDF speichern</a><a class="btnlink" href="#stand">Mein Stand</a></div>
   <p class="small mut" style="margin-top:8px">Durchgezogener Kreis = Pflichtstation, gestrichelt = Wahlstation. Die Reihenfolge wählst du selbst, Station 1–3 empfehlen sich als Start. Erledigte Stationen leuchten.</p>
   <div class="list">`;
   for(const st of ST){const p=stProgress(st),k=stStatus(st);
@@ -374,17 +379,48 @@ function vMe(){const lines=[`Lernstand Elektrochemie UV II – ${S.name||''} –
   let h=`<div class="crumb"><a href="#">Stationsplan</a> › Mein Stand</div><h1>Mein Stand</h1><div class="card"><div class="tw"><table class="t"><thead><tr><th>Station</th><th>Status</th><th>Aufgaben</th><th>davon mit Lösung</th></tr></thead><tbody>`;
   for(const st of ST){const p=stProgress(st),k=stStatus(st),L=allEx(st),sol=L.filter(([q])=>exState(q).how==='sol').length;
     const s=k===2?'abgeschlossen':k===1?'begonnen':'offen';h+=`<tr><td>${st.nr}. ${esc(st.titel)}</td><td>${s}</td><td>${p.done}/${p.need}</td><td>${sol}</td></tr>`;lines.push(`${st.nr}. ${st.titel}: ${s}, ${p.done}/${p.need} Aufgaben, ${sol} mit Lösung`)}
-  h+=`</tbody></table></div><div class="acts"><button type="button" class="pri" id="cp">Lernstand kopieren</button><span class="small mut" id="cpm"></span></div><pre class="exp" id="ex">${esc(lines.join('\n'))}</pre>
+  h+=`</tbody></table></div><div class="acts"><a class="pri btnlink" href="#mappe">Meine Mappe als PDF</a><button type="button" id="cp">Lernstand kopieren</button><span class="small mut" id="cpm"></span></div><pre class="exp" id="ex">${esc(lines.join('\n'))}</pre>
   <p class="small mut">Kopiere den Text und schicke ihn auf Nachfrage an ${esc(K.lehrkraft)}.</p></div>
   <div class="card"><h2>Neu starten</h2><p class="small mut">Löscht deinen gesamten Lernstand in diesem Browser.</p><button type="button" id="rs">Lernstand löschen</button></div>`;
   app.innerHTML=h;
   document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));document.getElementById('cpm').textContent='Kopiert.'}catch(e){document.getElementById('cpm').textContent='Bitte den Text unten markieren und kopieren.'}};
   document.getElementById('rs').onclick=()=>{if(confirm('Wirklich den gesamten Lernstand löschen?')){localStorage.removeItem(KEY);S={x:{},v:{},f:{}};route()}}}
+
+/* ---------- Mappe (PDF) ---------- */
+function solText(a){
+  if(a.typ==='mc')return a.ok.map(i=>inl(a.opts[i])).join('; ');
+  if(a.typ==='zuordnen')return '<ul>'+a.paare.map(p=>'<li>'+inl(p[0])+' – '+inl(p[1])+'</li>').join('')+'</ul>';
+  if(a.typ==='luecke')return '<span class="lt">'+inl(a.text.replace(/\[\[(.*?)\]\]/g,(m,x)=>'**'+x.split('|')[0]+'**'))+'</span>';
+  if(a.typ==='rechnen')return String(a.loesung).replace('.',',')+' '+esc(a.einheit||'');
+  if(a.typ==='reihenfolge')return a.items.map(inl).join(' → ');
+  if(a.typ==='raster')return '<table class="t"><tr><th></th>'+a.spalten.map(x=>'<th>'+inl(x)+'</th>').join('')+'</tr>'+a.zeilen.map((z,r)=>'<tr><th>'+inl(z)+'</th>'+a.loesung[r].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+  return ''}
+function exBlock(a,key,nr){const x=exState(key);
+  let h=`<div class="mx"><p><b>Aufgabe ${nr}</b> (AFB ${a.afb||'–'}): ${inl(a.frage||'')}</p>`;
+  if(a.typ==='offen'){h+=x.text?`<p class="ans"><b>Meine Antwort:</b> ${esc(x.text).replace(/\n/g,'<br>')}</p>`:'<p class="mut">noch nicht bearbeitet</p>';
+    if(x.self)h+=`<p class="small mut">Selbsteinschätzung im Vergleich mit der Musterlösung: ${esc(x.self)}</p>`}
+  else if(x.done)h+=`<p class="ans"><b>${x.how==='sol'?'Lösung (angezeigt)':'Meine Lösung (richtig)'}:</b> ${solText(a)}</p>`;
+  else h+='<p class="mut">noch nicht bearbeitet</p>';
+  return h+'</div>'}
+function vMappe(){document.getElementById('meBtn').hidden=false;
+  let h=`<div class="noprint crumb"><a href="#">Stationsplan</a> › <a href="#stand">Mein Stand</a> › Meine Mappe</div>
+  <div class="noprint card"><b>So speicherst du deine Mappe als PDF:</b> Klicke auf „Drucken / als PDF speichern“ und wähle im Druckfenster als Ziel „Als PDF speichern“. Auf Tablet und Handy findest du die Funktion unter „Teilen“ bzw. „Drucken“.<div class="acts"><button type="button" class="pri" id="pr">Drucken / als PDF speichern</button><label class="small"><input type="checkbox" id="onlyDone" checked> nur bearbeitete Stationen</label></div></div>
+  <div class="mappe"><div class="mkopf"><span>${esc(K.kurs)} · ${esc(K.titel)} · ${esc(K.untertitel)}</span><span>${esc(S.name||'')} · ${new Date().toLocaleDateString('de-DE')}</span></div><h1>Meine Mappe: ${esc(K.titel)}</h1>`;
+  for(const st of ST){const used=stStatus(st)>0||S.f[st.id+':vorher']||S.f[st.id+':beob'];
+    h+=`<section class="mst" data-used="${used?1:0}"><h2>Station ${st.nr}: ${esc(st.titel)}</h2>`;
+    if(st.vorher)h+=`<p><b>Meine Hypothese:</b> ${S.f[st.id+':vorher']?esc(S.f[st.id+':vorher']).replace(/\n/g,'<br>'):'<span class="mut">–</span>'}</p>`;
+    if(st.versuch)h+=`<p><b>${esc(st.versuch.titel)} – Beobachtung:</b> ${S.f[st.id+':beob']?esc(S.f[st.id+':beob']).replace(/\n/g,'<br>'):'<span class="mut">–</span>'}</p>`;
+    (st.teile||[]).forEach(t=>{const ks=t.aufgaben.map((_,j)=>st.id+':'+t.id+':'+j);if(ks.some(k=>exState(k).done)){h+=`<h3>${esc(t.titel)}</h3>`;t.aufgaben.forEach((a,j)=>h+=exBlock(a,ks[j],j+1))}});
+    (st.aufgaben||[]).forEach((a,j)=>h+=exBlock(a,st.id+':'+j,j+1));
+    h+=`<div class="merke"><b>Merke:</b> ${inl(st.merke)}</div></section>`}
+  app.innerHTML=h+'</div>';
+  const cb=document.getElementById('onlyDone'),apply=()=>app.querySelectorAll('.mst').forEach(s=>s.hidden=cb.checked&&s.dataset.used==='0');cb.onchange=apply;apply();
+  document.getElementById('pr').onclick=()=>window.print()}
 /* ---------- Router ---------- */
 function route(keep){const h=decodeURIComponent(location.hash.slice(1));
   if(!S.ok){vGate();return}
   const st=ST.find(s=>s.id===h);
-  if(st)vStation(st);else if(h==='stand')vMe();else vStart();if(!keep)window.scrollTo(0,0)}
+  if(st)vStation(st);else if(h==='stand')vMe();else if(h==='mappe')vMappe();else vStart();if(!keep)window.scrollTo(0,0)}
 document.getElementById('meBtn').onclick=()=>location.hash='stand';
 addEventListener('hashchange',()=>route());route();
 })();
