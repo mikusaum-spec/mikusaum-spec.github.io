@@ -280,10 +280,10 @@ function vStation(st){document.getElementById('meBtn').hidden=false;S.v[st.id]=1
   <div class="secT"><span>EINSTIEG</span><h2>${inl(st.kurz)}</h2></div><div class="prose"><p>${inl(st.einstieg)}</p></div>`;
   if(st.vorher){const k=st.id+':vorher';h+=`<div class="ex"><div class="exTop"><b>Deine Hypothese</b></div><p class="q">${inl(st.vorher.frage)}</p><textarea data-free="${k}" aria-label="Hypothese">${esc(S.f[k]||'')}</textarea></div>`}
   if(st.versuch){const v=st.versuch,k=st.id+':frei',kb=st.id+':beob';
-    h+=`<div class="secT"><span>LABOR</span><h2>${esc(v.titel)}</h2></div><div class="lab"><div class="lh"><b>Laborstation</b><label class="frei"><input type="checkbox" data-frei="${k}" ${S.f[k]?'checked':''}> Freigabe durch ${esc(K.lehrkraft)} erhalten</label></div><div class="lb">
+    h+=`<div class="secT"><span>LABOR</span><h2>${esc(v.titel)}</h2></div><div class="lab"><div class="lh"><b>Laborstation</b></div><div class="lb">
     <p><b>Material:</b> ${inl(v.material)}</p><b>Durchführung:</b><ol>${v.schritte.map(x=>'<li>'+inl(x)+'</li>').join('')}</ol>
     <div class="safe"><span class="ic">!</span><span>${inl(v.sicherheit)}</span></div>
-    <p style="margin:14px 0 6px"><b>Beobachtung:</b></p><textarea data-free="${kb}" aria-label="Beobachtung" ${S.f[k]?'':'disabled'} placeholder="${S.f[k]?'Notiere hier deine Beobachtungen.':'Erst nach der Freigabe.'}">${esc(S.f[kb]||'')}</textarea></div></div>`}
+    <p style="margin:14px 0 6px"><b>Beobachtung:</b></p><textarea data-free="${kb}" aria-label="Beobachtung" placeholder="Notiere hier deine Beobachtungen.">${esc(S.f[kb]||'')}</textarea></div></div>`}
   h+=`<div class="secT"><span>WISSEN</span><h2>Information</h2></div><div class="prose">${blocks(st.info)}</div>`;
   if(st.teile){h+=`<div class="secT"><span>WAHL</span><h2>Wähle ${st.wahlAnzahl} von ${st.teile.length}</h2></div>`;
     for(const t of st.teile){const ks=t.aufgaben.map((_,j)=>st.id+':'+t.id+':'+j),dn=ks.every(k=>exState(k).done);
@@ -293,7 +293,6 @@ function vStation(st){document.getElementById('meBtn').hidden=false;S.v[st.id]=1
   h+=`<div class="navS">${prev?`<a href="#${prev.id}">← ${prev.nr}. ${esc(prev.titel)}</a>`:'<span></span>'}${next?`<a href="#${next.id}">${next.nr}. ${esc(next.titel)} →</a>`:`<a href="#">Zum Stationsplan</a>`}</div>`;
   app.innerHTML=h;
   app.querySelectorAll('[data-free]').forEach(t=>t.oninput=()=>{S.f[t.dataset.free]=t.value;save()});
-  app.querySelectorAll('[data-frei]').forEach(c=>c.onchange=()=>{S.f[c.dataset.frei]=c.checked;save();const ta=app.querySelector(`[data-free="${st.id}:beob"]`);if(ta){ta.disabled=!c.checked;ta.placeholder=c.checked?'Notiere hier deine Beobachtungen.':'Erst nach der Freigabe.'}});
   app.querySelectorAll('[data-tool="zellbaukasten"]').forEach(mountZell);
   const box=document.getElementById('exs');(st.aufgaben||[]).forEach((a,j)=>mountEx(box,a,st.id+':'+j,j+1));
   (st.teile||[]).forEach(t=>{const b=app.querySelector(`[data-exs="${t.id}"]`);t.aufgaben.forEach((a,j)=>mountEx(b,a,st.id+':'+t.id+':'+j,j+1,()=>{const ks=t.aufgaben.map((_,q)=>st.id+':'+t.id+':'+q),dn=ks.every(k=>exState(k).done);const c=b.closest('details').querySelector('summary .chip');c.className='chip '+(dn?'ok':'');c.textContent=dn?'erledigt':ks.filter(k=>exState(k).done).length+'/'+ks.length}))});
