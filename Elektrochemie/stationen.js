@@ -12,7 +12,6 @@ window.KURS = {
   untertitel: "UV II · Mobile Energieträger im Vergleich",
   kurs: "Chemie GK Q1",
   lehrkraft: "Herr Claßen",
-  kurscode: "ELCH-Q1",          // Zugangscode für den Kurs
   leitfrage: "Woher kommt der Strom aus der Batterie – und wie speichert man ihn wieder?"
 };
 

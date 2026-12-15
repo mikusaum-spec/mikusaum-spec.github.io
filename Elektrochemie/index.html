@@ -245,11 +245,9 @@ function blocks(lines){let h='',list=[];const fl=()=>{if(list.length){h+='<ul>'+
 function vGate(){document.getElementById('meBtn').hidden=true;
   app.innerHTML=`<div class="gate card"><div class="kicker">${esc(K.kurs)}</div><h1>${esc(K.titel)}</h1><p class="mut">${esc(K.untertitel)}</p>
   <form id="gf"><label for="gn">Dein Vorname (für deinen Lernstand)</label><input id="gn" maxlength="30" autocomplete="given-name" required value="${esc(S.name||'')}">
-  <label for="gc">Kurscode</label><input id="gc" autocomplete="off" required><div class="err" id="ge" role="alert"></div><button class="pri">Los geht’s</button></form>
+  <button class="pri">Los geht’s</button></form>
   <p class="small mut">Dein Lernstand wird nur in diesem Browser gespeichert. Nichts wird verschickt.</p></div>`;
-  document.getElementById('gf').onsubmit=e=>{e.preventDefault();const c=norm(document.getElementById('gc').value),n=document.getElementById('gn').value.trim();
-    if(c!==norm(K.kurscode)){document.getElementById('ge').textContent='Der Kurscode stimmt nicht.';return}
-    S.ok=1;S.name=n;save();route()}}
+  document.getElementById('gf').onsubmit=e=>{e.preventDefault();S.ok=1;S.name=document.getElementById('gn').value.trim();save();route()}}
 /* ---------- Startseite ---------- */
 function planSVG(){const W=920,H=300,x0=70,x1=850,y0=60,y1=240;
   const pts=[];const n=ST.length;
